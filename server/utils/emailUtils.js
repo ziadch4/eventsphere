@@ -1,0 +1,81 @@
+import EmailLog from "../models/EmailLog.js";
+
+let nodemailerTransport = null;
+
+const getTransport = async () => {
+  if (nodemailerTransport) return nodemailerTransport;
+
+  // Only import and configure nodemailer if credentials are set
+  const emailUser = process.env.EMAIL_USER;
+  const emailPass = process.env.EMAIL_PASS;
+  const emailHost = process.env.EMAIL_HOST;
+
+  if (!emailUser || !emailPass || !emailHost) return null;
+
+  try {
+    const { default: nodemailer } = await import("nodemailer");
+    nodemailerTransport = nodemailer.createTransport({
+      host: emailHost,
+      port: Number(process.env.EMAIL_PORT) || 587,
+      secure: process.env.EMAIL_PORT === "465",
+      auth: { user: emailUser, pass: emailPass },
+    });
+    return nodemailerTransport;
+  } catch (_err) {
+    return null;
+  }
+};
+
+export const getTransportDirect = getTransport;
+
+export const sendEmail = async ({ to, subject, html, category = "notification", relatedUserId = null, relatedEventId = null }) => {
+  const transport = await getTransport();
+
+  // Always save a preview log
+  await createEmailPreview({ to, subject, html, category, relatedUserId, relatedEventId });
+
+  if (transport) {
+    try {
+      await transport.sendMail({
+        from: process.env.EMAIL_FROM || `"EventSphere" <${process.env.EMAIL_USER}>`,
+        to,
+        subject,
+        html,
+      });
+      console.log(`[Email] Sent to ${to}: ${subject}`);
+    } catch (err) {
+      console.error(`[Email] Failed to send to ${to}:`, err.message);
+    }
+  } else {
+    console.log(`[Email Preview] To: ${to} | Subject: ${subject}`);
+  }
+};
+
+export const createEmailPreview = async ({ to, subject, html, category, relatedUserId = null, relatedEventId = null }) => {
+  return EmailLog.create({ to, subject, html, category, relatedUserId, relatedEventId });
+};
+
+export const sendBookingConfirmationEmail = async ({
+  to, userName, eventName, bookingReference, quantity, amountPaid, eventDate, location, relatedUserId, relatedEventId,
+}) => {
+  const dateStr = eventDate ? new Date(eventDate).toLocaleString() : "TBD";
+  const subject = `Booking submitted for ${eventName} — Pending Approval`;
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+      <h1 style="color: #0f766e;">Booking Submitted Successfully</h1>
+      <p>Hello ${userName},</p>
+      <p>Your booking for <strong>${eventName}</strong> has been submitted and is awaiting admin approval.</p>
+      <table style="border-collapse: collapse; width: 100%; margin: 16px 0;">
+        <tr><td style="padding: 8px; border: 1px solid #e5e7eb;"><strong>Event</strong></td><td style="padding: 8px; border: 1px solid #e5e7eb;">${eventName}</td></tr>
+        <tr><td style="padding: 8px; border: 1px solid #e5e7eb;"><strong>Reference</strong></td><td style="padding: 8px; border: 1px solid #e5e7eb;">${bookingReference}</td></tr>
+        <tr><td style="padding: 8px; border: 1px solid #e5e7eb;"><strong>Quantity</strong></td><td style="padding: 8px; border: 1px solid #e5e7eb;">${quantity} ticket(s)</td></tr>
+        <tr><td style="padding: 8px; border: 1px solid #e5e7eb;"><strong>Amount Paid</strong></td><td style="padding: 8px; border: 1px solid #e5e7eb;">$${amountPaid}</td></tr>
+        <tr><td style="padding: 8px; border: 1px solid #e5e7eb;"><strong>Date</strong></td><td style="padding: 8px; border: 1px solid #e5e7eb;">${dateStr}</td></tr>
+        <tr><td style="padding: 8px; border: 1px solid #e5e7eb;"><strong>Location</strong></td><td style="padding: 8px; border: 1px solid #e5e7eb;">${location || "TBD"}</td></tr>
+      </table>
+      <p>You will receive a confirmation email once an admin approves your ticket. Your QR code will be available in your ticket wallet after approval.</p>
+      <p style="color: #6b7280; font-size: 14px;">EventSphere — Event Management Platform</p>
+    </div>
+  `;
+  return sendEmail({ to, subject, html, category: "booking_confirmation", relatedUserId, relatedEventId });
+};
