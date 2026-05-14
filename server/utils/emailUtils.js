@@ -19,9 +19,14 @@ const getTransport = async () => {
       port: Number(process.env.EMAIL_PORT) || 587,
       secure: process.env.EMAIL_PORT === "465",
       auth: { user: emailUser, pass: emailPass },
+      tls: { rejectUnauthorized: false },
     });
+    await nodemailerTransport.verify();
+    console.log("[Email] SMTP connection verified OK");
     return nodemailerTransport;
-  } catch (_err) {
+  } catch (err) {
+    console.error("[Email] SMTP setup failed:", err.message);
+    nodemailerTransport = null;
     return null;
   }
 };
