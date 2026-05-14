@@ -32,22 +32,7 @@ connectDB();
 const app = express();
 app.disable("etag");
 
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      // Allow requests with no origin (curl, Postman, server-to-server)
-      if (!origin) return callback(null, true);
-      // Allow all localhost ports
-      if (/^http:\/\/localhost:\d+$/.test(origin)) return callback(null, true);
-      // Allow all Vercel deployments
-      if (/^https:\/\/.*\.vercel\.app$/.test(origin)) return callback(null, true);
-      // Allow custom CLIENT_URL from env
-      if (process.env.CLIENT_URL && origin === process.env.CLIENT_URL) return callback(null, true);
-      return callback(new Error("Not allowed by CORS"));
-    },
-    credentials: true,
-  })
-);
+app.use(cors({ origin: true, credentials: true }));
 app.use(express.json({ limit: "2mb" }));
 app.use(morgan("dev"));
 
