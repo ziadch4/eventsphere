@@ -1,3 +1,6 @@
+import dns from "dns";
+dns.setServers(["8.8.8.8", "8.8.4.4"]);
+
 import express from "express";
 import cors from "cors";
 import morgan from "morgan";
@@ -35,6 +38,9 @@ const allowedOrigins = [
   "http://localhost:3001",
   "http://localhost:3002",
   "http://localhost:4173",
+  "http://localhost:5173",
+  "http://localhost:5174",
+  "https://event-sphere1-ay8126k5x-ziad-s-projects3.vercel.app",
 ];
 
 app.use(
