@@ -18,6 +18,7 @@ import StaffAssignment from "../models/StaffAssignment.js";
 import Vendor from "../models/Vendor.js";
 import Favorite from "../models/Favorite.js";
 import EmailLog from "../models/EmailLog.js";
+import PromoCode from "../models/PromoCode.js";
 
 dotenv.config();
 
@@ -666,6 +667,7 @@ const seed = async () => {
       Vendor.deleteMany(),
       Favorite.deleteMany(),
       EmailLog.deleteMany(),
+      PromoCode.deleteMany(),
     ]);
     console.log("Seed reset enabled: cleared sample collections before reseeding.");
   }
@@ -1202,6 +1204,13 @@ const seed = async () => {
       { $set: emailLogSeed }
     );
   }
+
+  // Seed promo codes
+  await upsertBy(
+    PromoCode,
+    { code: "helen10" },
+    { $set: { code: "helen10", discountPercent: 10, isActive: true } }
+  );
 
   console.log(
     `Seed data ready (${shouldReset ? "reset" : "safe"}): ${createdEvents.length} events, ${createdTicketTypes.length} ticket types, ${allTickets.length} sample tickets`

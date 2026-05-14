@@ -3,7 +3,8 @@ import CrudPageFactory from "./CrudPageFactory.jsx";
 export default function ManageSchedulePage() {
   return (
     <CrudPageFactory
-      title="Manage Schedule"
+      title="Schedule"
+      description="Build a timed agenda for your event activities."
       endpoint={(eventId) => `/events/${eventId}/schedule`}
       columns={{
         headers: ["Title", "Description", "Start", "End"],

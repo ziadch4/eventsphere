@@ -103,7 +103,10 @@ export default function MyTicketsPage() {
       <hr class="divider" />
       <div class="row">
         <div><div class="label">Booking Reference</div><div class="ref">${ticket.bookingReference}</div></div>
-        <div><div class="label">Amount Paid</div><div class="value">$${ticket.amountPaid}</div></div>
+        <div>
+          <div class="label">Amount Paid</div>
+          <div class="value">$${ticket.amountPaid}${ticket.discountCode ? ` <span style="font-size:11px;color:#15803d;">(${ticket.discountPercent}% promo)</span>` : ""}</div>
+        </div>
       </div>
       <hr class="divider" />
       ${qrImage && qrImage !== "unavailable" ? `
@@ -228,7 +231,17 @@ export default function MyTicketsPage() {
                 </div>
                 <div className="ticket-detail">
                   <span className="ticket-detail__label">Amount Paid</span>
-                  <span className="ticket-detail__value">${ticket.amountPaid}</span>
+                  <span className="ticket-detail__value">
+                    ${ticket.amountPaid}
+                    {ticket.discountCode && (
+                      <span
+                        className="pill pill--sm"
+                        style={{ marginLeft: "0.4rem", background: "#dcfce7", color: "#15803d", fontSize: "0.7rem" }}
+                      >
+                        {ticket.discountPercent}% off · {ticket.discountCode}
+                      </span>
+                    )}
+                  </span>
                 </div>
               </div>
 

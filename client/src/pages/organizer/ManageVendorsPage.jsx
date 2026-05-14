@@ -3,7 +3,8 @@ import CrudPageFactory from "./CrudPageFactory.jsx";
 export default function ManageVendorsPage() {
   return (
     <CrudPageFactory
-      title="Manage Vendors"
+      title="Vendors"
+      description="Add and manage vendors providing services at this event."
       endpoint={(eventId) => `/events/${eventId}/vendors`}
       columns={{
         headers: ["Vendor", "Service", "Contact", "Status"],

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Lock, CheckCircle, AlertCircle } from "lucide-react";
 import api from "../../api/client";
 
 export default function ResetPasswordPage() {
@@ -37,10 +38,11 @@ export default function ResetPasswordPage() {
     return (
       <div className="auth-shell">
         <div className="auth-card">
-          <div className="alert alert--error">
+          <div className="alert alert--error" style={{ alignItems: "flex-start", gap: "0.6rem" }}>
+            <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
             <p>Invalid or missing reset token. Please request a new reset link.</p>
           </div>
-          <Link className="button button--ghost" to="/forgot-password">
+          <Link className="button button--ghost button--full" to="/forgot-password" style={{ marginTop: "1rem" }}>
             Request New Link
           </Link>
         </div>
@@ -58,10 +60,11 @@ export default function ResetPasswordPage() {
 
         {status === "done" ? (
           <div className="stack-sm">
-            <div className="alert alert--success">
+            <div className="alert alert--success" style={{ alignItems: "flex-start", gap: "0.6rem" }}>
+              <CheckCircle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
               <p>Password reset successfully. Redirecting to sign in…</p>
             </div>
-            <Link className="button button--ghost" to="/login">
+            <Link className="button button--ghost button--full" to="/login">
               Sign In Now
             </Link>
           </div>
@@ -69,32 +72,39 @@ export default function ResetPasswordPage() {
           <form onSubmit={onSubmit} className="login-form">
             <div className="form-field">
               <label className="form-label">New password</label>
-              <input
-                className="form-input"
-                type="password"
-                placeholder="At least 8 characters"
-                value={form.password}
-                onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
-                required
-                autoComplete="new-password"
-              />
+              <div className="input-icon-wrap">
+                <Lock size={16} className="input-icon" />
+                <input
+                  className="form-input form-input--icon"
+                  type="password"
+                  placeholder="At least 8 characters"
+                  value={form.password}
+                  onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+                  required
+                  autoComplete="new-password"
+                />
+              </div>
             </div>
 
             <div className="form-field">
               <label className="form-label">Confirm new password</label>
-              <input
-                className="form-input"
-                type="password"
-                placeholder="Repeat your password"
-                value={form.confirm}
-                onChange={(e) => setForm((f) => ({ ...f, confirm: e.target.value }))}
-                required
-                autoComplete="new-password"
-              />
+              <div className="input-icon-wrap">
+                <Lock size={16} className="input-icon" />
+                <input
+                  className="form-input form-input--icon"
+                  type="password"
+                  placeholder="Repeat your password"
+                  value={form.confirm}
+                  onChange={(e) => setForm((f) => ({ ...f, confirm: e.target.value }))}
+                  required
+                  autoComplete="new-password"
+                />
+              </div>
             </div>
 
             {error && (
               <div className="alert alert--error">
+                <AlertCircle size={16} />
                 <p>{error}</p>
               </div>
             )}

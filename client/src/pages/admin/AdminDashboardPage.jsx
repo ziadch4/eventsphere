@@ -79,12 +79,16 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const [reminderMsg, setReminderMsg] = useState("");
+  const [reminderErr, setReminderErr] = useState("");
+
   const sendReminders = async () => {
+    setReminderMsg(""); setReminderErr("");
     try {
       const { data: result } = await api.post("/admin/reminders/send");
-      alert(result.message);
+      setReminderMsg(result.message || "Reminders sent successfully.");
     } catch (err) {
-      alert("Failed to send reminders: " + (err.response?.data?.message || err.message));
+      setReminderErr(err.response?.data?.message || "Failed to send reminders.");
     }
   };
 
@@ -137,6 +141,8 @@ export default function AdminDashboardPage() {
             Send Tomorrow&apos;s Reminders
           </button>
         </div>
+        {reminderMsg && <div className="alert alert--success" style={{ marginTop: "0.75rem" }}>{reminderMsg}</div>}
+        {reminderErr && <div className="alert alert--error" style={{ marginTop: "0.75rem" }}>{reminderErr}</div>}
       </div>
 
       <div className="stats-grid">

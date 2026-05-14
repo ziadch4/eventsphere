@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Clock, Building2, CalendarDays, DollarSign, Ticket, Users, Search } from "lucide-react";
+import {
+  Clock, Building2, CalendarDays, DollarSign, Ticket, Users,
+  Search, Plus, QrCode, BarChart2, UserCheck, ArrowRight, AlertCircle,
+} from "lucide-react";
 import api from "../../api/client";
 import { SkeletonDashboardStats, SkeletonList } from "../../components/common/Skeleton.jsx";
 import StatCard from "../../components/common/StatCard.jsx";
@@ -67,19 +70,20 @@ export default function OrganizerDashboardPage() {
     );
   }
 
-  // Show approval status messages
   if (orgStatus === "pending") {
     return (
-      <section className="stack">
+      <section className="stack fade-in">
         <div className="panel empty-state">
-          <Clock size={48} />
+          <div className="empty-state__icon-wrap" style={{ background: "rgba(245,158,11,0.1)", borderRadius: "50%", width: 72, height: 72, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 1rem" }}>
+            <Clock size={32} style={{ color: "#f59e0b" }} />
+          </div>
           <h2>Awaiting Admin Approval</h2>
-          <p>Your organization registration request is pending admin review.</p>
-          <p className="text-muted">
+          <p>Your organization registration is pending review.</p>
+          <p className="text-muted" style={{ maxWidth: 420 }}>
             You will receive an email notification once your request is processed.
             This usually takes 1–2 business days.
           </p>
-          <Link className="button button--ghost" to="/organizer/settings">
+          <Link className="button button--ghost" to="/organizer/settings" style={{ marginTop: "0.5rem" }}>
             Update Profile
           </Link>
         </div>
@@ -89,16 +93,18 @@ export default function OrganizerDashboardPage() {
 
   if (orgStatus === "rejected") {
     return (
-      <section className="stack">
+      <section className="stack fade-in">
         <div className="panel empty-state">
-          <Building2 size={48} />
+          <div className="empty-state__icon-wrap" style={{ background: "rgba(239,68,68,0.1)", borderRadius: "50%", width: 72, height: 72, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 1rem" }}>
+            <AlertCircle size={32} style={{ color: "#ef4444" }} />
+          </div>
           <h2>Registration Not Approved</h2>
           <p>{orgMessage}</p>
-          <p className="text-muted">
-            Please contact support or submit a new registration with updated information.
+          <p className="text-muted" style={{ maxWidth: 420 }}>
+            Please contact support or update your organization details and resubmit.
           </p>
-          <Link className="button" to="/organizer/settings">
-            Update & Resubmit
+          <Link className="button" to="/organizer/settings" style={{ marginTop: "0.5rem" }}>
+            Update &amp; Resubmit
           </Link>
         </div>
       </section>
@@ -107,12 +113,14 @@ export default function OrganizerDashboardPage() {
 
   if (orgStatus === "not_registered") {
     return (
-      <section className="stack">
+      <section className="stack fade-in">
         <div className="panel empty-state">
-          <Building2 size={48} />
+          <div className="empty-state__icon-wrap" style={{ background: "rgba(13,148,136,0.08)", borderRadius: "50%", width: 72, height: 72, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 1rem" }}>
+            <Building2 size={32} style={{ color: "var(--brand)" }} />
+          </div>
           <h2>Organization Profile Required</h2>
-          <p>You need to register your organization before accessing the dashboard.</p>
-          <Link className="button" to="/register-organization">
+          <p>Register your organization to start creating and managing events.</p>
+          <Link className="button" to="/register-organization" style={{ marginTop: "0.5rem" }}>
             Register Organization
           </Link>
         </div>
@@ -132,6 +140,15 @@ export default function OrganizerDashboardPage() {
 
   const firstEventId = data.dashboard[0]?.event._id;
 
+  const orgQuickActions = [
+    { to: "/organizer/events/new",  icon: Plus,      label: "Create Event",     desc: "Launch a new event for your organization" },
+    { to: firstEventId ? `/organizer/events/${firstEventId}/ticket-types` : "/organizer/dashboard", icon: Ticket,    label: "Manage Tickets",   desc: "Set pricing and seat availability" },
+    { to: firstEventId ? `/organizer/events/${firstEventId}/checkin`      : "/organizer/dashboard", icon: QrCode,    label: "QR Scanner",       desc: "Check in attendees at the door" },
+    { to: firstEventId ? `/organizer/events/${firstEventId}/reports`      : "/organizer/dashboard", icon: BarChart2, label: "View Reports",     desc: "Revenue and attendance analytics" },
+    { to: firstEventId ? `/organizer/events/${firstEventId}/registrations`: "/organizer/dashboard", icon: Users,     label: "Registrations",    desc: "View all attendee bookings" },
+    { to: firstEventId ? `/organizer/events/${firstEventId}/staff`        : "/organizer/dashboard", icon: UserCheck, label: "Assign Hosts",     desc: "Manage door staff and volunteers" },
+  ];
+
   const chartData = data.dashboard.map((item) => ({
     name: item.event.eventName.slice(0, 14),
     tickets: item.metrics.totalTicketsSold,
@@ -140,7 +157,7 @@ export default function OrganizerDashboardPage() {
   }));
 
   return (
-    <section className="stack">
+    <section className="stack fade-in">
       <div className="events-shell panel">
         <div className="events-shell__copy">
           <span className="eyebrow">Organization Overview</span>
@@ -160,74 +177,57 @@ export default function OrganizerDashboardPage() {
         <StatCard label="Attendance" value={data.totals.attendance} accent="coral" icon={Users} />
       </div>
 
-      <div className="quick-links-grid">
-        <Link className="panel quick-link" to="/organizer/events/new">
-          Create a new event
-        </Link>
-        <Link
-          className="panel quick-link"
-          to={firstEventId ? `/organizer/events/${firstEventId}/ticket-types` : "/organizer/dashboard"}
-        >
-          Manage ticket types
-        </Link>
-        <Link
-          className="panel quick-link"
-          to={firstEventId ? `/organizer/events/${firstEventId}/checkin` : "/organizer/dashboard"}
-        >
-          Launch QR scanner
-        </Link>
-        <Link
-          className="panel quick-link"
-          to={firstEventId ? `/organizer/events/${firstEventId}/reports` : "/organizer/dashboard"}
-        >
-          View event reports
-        </Link>
-        <Link
-          className="panel quick-link"
-          to={firstEventId ? `/organizer/events/${firstEventId}/registrations` : "/organizer/dashboard"}
-        >
-          View registrations
-        </Link>
-        <Link
-          className="panel quick-link"
-          to={firstEventId ? `/organizer/events/${firstEventId}/staff` : "/organizer/dashboard"}
-        >
-          Assign hosts
-        </Link>
+      <div className="section-heading">
+        <div><h2>Quick Actions</h2></div>
+      </div>
+      <div className="dash-quick-grid">
+        {orgQuickActions.map(({ to, icon: Icon, label, desc }) => (
+          <Link className="dash-quick-card panel" to={to} key={label}>
+            <div className="dash-quick-card__icon"><Icon size={22} /></div>
+            <div>
+              <strong>{label}</strong>
+              <p>{desc}</p>
+            </div>
+            <ArrowRight size={16} className="dash-quick-card__arrow" />
+          </Link>
+        ))}
       </div>
 
       {chartData.length > 0 && (
         <div className="two-column">
           <div className="panel chart-panel">
-            <h2>Sales Overview</h2>
+            <h2 className="chart-panel__title"><BarChart2 size={18} /> Sales Overview</h2>
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-                <YAxis />
-                <Tooltip />
-                <Bar dataKey="tickets" fill="#0f766e" name="Tickets Sold" />
-                <Bar dataKey="attendance" fill="#f97316" name="Attendance" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" />
+                <XAxis dataKey="name" tick={{ fontSize: 12, fill: "var(--muted)" }} />
+                <YAxis tick={{ fontSize: 12, fill: "var(--muted)" }} />
+                <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid var(--line)", boxShadow: "var(--shadow-soft)" }} />
+                <Bar dataKey="tickets" fill="#0d9488" name="Tickets Sold" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="attendance" fill="#f97316" name="Attendance" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
 
           <div className="panel">
-            <h2>Top Performing Events</h2>
+            <h2 className="chart-panel__title"><BarChart2 size={18} /> Top Performing Events</h2>
             <div className="stack-sm">
-              {topEvents.map((item) => (
-                <div key={item.event._id} className="dashboard-list-row">
-                  <div>
-                    <strong>{item.event.eventName}</strong>
-                    <p className="text-muted">{formatEventDate(item.event.eventDate)}</p>
+              {topEvents.length === 0 ? (
+                <p className="text-muted">No events yet.</p>
+              ) : (
+                topEvents.map((item) => (
+                  <div key={item.event._id} className="dashboard-list-row">
+                    <div>
+                      <strong>{item.event.eventName}</strong>
+                      <p className="text-muted">{formatEventDate(item.event.eventDate)}</p>
+                    </div>
+                    <div className="dashboard-list-row__meta">
+                      <span>{formatCurrency(item.metrics.revenue)}</span>
+                      <small>{item.metrics.totalTicketsSold} sold</small>
+                    </div>
                   </div>
-                  <div className="dashboard-list-row__meta">
-                    <span>{formatCurrency(item.metrics.revenue)}</span>
-                    <small>{item.metrics.totalTicketsSold} sold</small>
-                  </div>
-                </div>
-              ))}
-              {topEvents.length === 0 && <p className="text-muted">No events yet.</p>}
+                ))
+              )}
             </div>
           </div>
         </div>
@@ -235,7 +235,7 @@ export default function OrganizerDashboardPage() {
 
       <div className="two-column">
         <div className="panel">
-          <h2>Recent Bookings</h2>
+          <h2 className="chart-panel__title"><Ticket size={18} /> Recent Bookings</h2>
           <div className="stack-sm">
             {data.recentBookings.length > 0 ? (
               data.recentBookings.map((booking) => (
@@ -253,13 +253,13 @@ export default function OrganizerDashboardPage() {
                 </div>
               ))
             ) : (
-              <p className="text-muted">No bookings yet.</p>
+              <p className="text-muted" style={{ paddingBlock: "0.5rem" }}>No bookings yet.</p>
             )}
           </div>
         </div>
 
         <div className="panel">
-          <h2>Upcoming Events</h2>
+          <h2 className="chart-panel__title"><CalendarDays size={18} /> Upcoming Events</h2>
           <div className="stack-sm">
             {data.upcomingEvents.length > 0 ? (
               data.upcomingEvents.map((event) => (
@@ -275,7 +275,7 @@ export default function OrganizerDashboardPage() {
                 </div>
               ))
             ) : (
-              <p className="text-muted">No upcoming events.</p>
+              <p className="text-muted" style={{ paddingBlock: "0.5rem" }}>No upcoming events.</p>
             )}
           </div>
         </div>
@@ -294,12 +294,14 @@ export default function OrganizerDashboardPage() {
               />
             </label>
             <select
+              className="form-input"
               style={{ maxWidth: 160 }}
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
             >
               <option value="">All Statuses</option>
               <option value="upcoming">Upcoming</option>
+              <option value="ongoing">Ongoing</option>
               <option value="completed">Completed</option>
               <option value="cancelled">Cancelled</option>
             </select>

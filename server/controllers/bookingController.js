@@ -6,11 +6,34 @@ import Ticket from "../models/Ticket.js";
 import QRCode from "../models/QRCode.js";
 import User from "../models/User.js";
 import OrganizerProfile from "../models/OrganizerProfile.js";
+import PromoCode from "../models/PromoCode.js";
 import { generateBookingReference, simulatePaymentDecision } from "../utils/bookingUtils.js";
 import { sendBookingConfirmationEmail, createEmailPreview } from "../utils/emailUtils.js";
 
+// Resolve and validate a promo code — returns { discountPercent, codeNormalized } or throws
+const resolvePromoCode = async (rawCode) => {
+  const codeNormalized = rawCode.trim().toLowerCase();
+  const promo = await PromoCode.findOne({ code: codeNormalized, isActive: true });
+  if (!promo) {
+    const err = new Error("Invalid discount code");
+    err.statusCode = 400;
+    throw err;
+  }
+  return { discountPercent: promo.discountPercent, codeNormalized };
+};
+
+export const validatePromoCode = asyncHandler(async (req, res) => {
+  const { code } = req.body;
+  if (!code || !code.trim()) {
+    res.status(400);
+    throw new Error("No code provided");
+  }
+  const { discountPercent, codeNormalized } = await resolvePromoCode(code);
+  res.json({ valid: true, discountPercent, code: codeNormalized });
+});
+
 export const createBooking = asyncHandler(async (req, res) => {
-  const { eventId, ticketTypeId, quantity = 1, forceSuccess } = req.body;
+  const { eventId, ticketTypeId, quantity = 1, forceSuccess, discountCode } = req.body;
   const parsedQuantity = Number(quantity);
 
   // Block non-attendee roles from buying tickets
@@ -68,8 +91,28 @@ export const createBooking = asyncHandler(async (req, res) => {
     throw new Error("Not enough tickets available. Someone may have just booked the last spot.");
   }
 
-  const amount = ticketType.price * parsedQuantity;
-  const paymentResult = simulatePaymentDecision({ amount, forceSuccess });
+  // Resolve promo code (if provided) — validated server-side regardless of frontend
+  let appliedDiscountPercent = 0;
+  let appliedDiscountCode = null;
+  if (discountCode && discountCode.trim()) {
+    try {
+      const promo = await resolvePromoCode(discountCode);
+      appliedDiscountPercent = promo.discountPercent;
+      appliedDiscountCode = promo.codeNormalized;
+    } catch (_promoErr) {
+      // Roll back quota before rejecting
+      await TicketType.findByIdAndUpdate(ticketTypeId, { $inc: { soldCount: -parsedQuantity } });
+      res.status(400);
+      throw new Error("Invalid discount code");
+    }
+  }
+
+  const originalAmount = ticketType.price * parsedQuantity;
+  const discountAmount = parseFloat(((originalAmount * appliedDiscountPercent) / 100).toFixed(2));
+  const finalAmount = parseFloat((originalAmount - discountAmount).toFixed(2));
+  const pricePerTicket = parseFloat((ticketType.price * (1 - appliedDiscountPercent / 100)).toFixed(2));
+
+  const paymentResult = simulatePaymentDecision({ amount: finalAmount, forceSuccess });
   if (!paymentResult.success) {
     // Roll back quota increment on payment failure
     await TicketType.findByIdAndUpdate(ticketTypeId, { $inc: { soldCount: -parsedQuantity } });
@@ -86,7 +129,11 @@ export const createBooking = asyncHandler(async (req, res) => {
       userId: req.user._id,
       ticketTypeId,
       eventId,
-      amountPaid: ticketType.price,
+      originalAmount: ticketType.price,
+      discountCode: appliedDiscountCode,
+      discountPercent: appliedDiscountPercent,
+      discountAmount: parseFloat((ticketType.price * appliedDiscountPercent / 100).toFixed(2)),
+      amountPaid: pricePerTicket,
       paymentStatus: "paid",
       bookingStatus: "pendingApproval",
       attendanceStatus: "notAttended",
@@ -110,7 +157,7 @@ export const createBooking = asyncHandler(async (req, res) => {
       eventName: event.eventName,
       bookingReference,
       quantity: parsedQuantity,
-      amountPaid: amount,
+      amountPaid: finalAmount,
       eventDate: event.eventDate,
       location: event.location,
       relatedUserId: user._id,
@@ -128,7 +175,11 @@ export const createBooking = asyncHandler(async (req, res) => {
     transactionId: paymentResult.transactionId,
     event,
     quantity: parsedQuantity,
-    amountPaid: amount,
+    originalAmount,
+    discountCode: appliedDiscountCode,
+    discountPercent: appliedDiscountPercent,
+    discountAmount,
+    amountPaid: finalAmount,
     tickets,
   });
 });

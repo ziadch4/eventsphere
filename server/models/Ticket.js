@@ -23,6 +23,10 @@ const ticketSchema = new mongoose.Schema(
       default: "notAttended",
     },
     bookingReference: { type: String, required: true },
+    originalAmount: { type: Number, default: 0, min: 0 },
+    discountCode: { type: String, default: null },
+    discountPercent: { type: Number, default: 0, min: 0, max: 100 },
+    discountAmount: { type: Number, default: 0, min: 0 },
   },
   { timestamps: true }
 );

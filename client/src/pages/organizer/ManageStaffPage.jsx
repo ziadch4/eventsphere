@@ -1,17 +1,21 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
+import { UserCheck, UserPlus, Trash2, AlertCircle, ArrowLeft } from "lucide-react";
 import api from "../../api/client";
-import LoadingSpinner from "../../components/common/LoadingSpinner.jsx";
+import { SkeletonTableRows } from "../../components/common/Skeleton.jsx";
 
 export default function ManageStaffPage() {
   const { eventId } = useParams();
   const [items, setItems] = useState([]);
   const [form, setForm] = useState({ userId: "", role: "Gate Control", status: "assigned" });
   const [loading, setLoading] = useState(true);
+  const [submitLoading, setSubmitLoading] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState({});
   const [error, setError] = useState("");
 
   const load = async () => {
     setLoading(true);
+    setError("");
     try {
       const { data } = await api.get(`/events/${eventId}/staff`);
       setItems(data);
@@ -22,12 +26,11 @@ export default function ManageStaffPage() {
     }
   };
 
-  useEffect(() => {
-    load();
-  }, [eventId]);
+  useEffect(() => { load(); }, [eventId]);
 
-  const submit = async (event) => {
-    event.preventDefault();
+  const submit = async (e) => {
+    e.preventDefault();
+    setSubmitLoading(true);
     setError("");
     try {
       await api.post(`/events/${eventId}/staff`, form);
@@ -35,80 +38,140 @@ export default function ManageStaffPage() {
       load();
     } catch (err) {
       setError(err.response?.data?.message || "Failed to assign staff.");
+    } finally {
+      setSubmitLoading(false);
     }
   };
 
   const remove = async (id) => {
+    setDeleteLoading((prev) => ({ ...prev, [id]: true }));
     setError("");
     try {
       await api.delete(`/staff/${id}`);
       load();
     } catch (err) {
       setError(err.response?.data?.message || "Failed to remove staff.");
+    } finally {
+      setDeleteLoading((prev) => ({ ...prev, [id]: false }));
     }
   };
 
-  if (loading) return <LoadingSpinner label="Loading staff..." />;
-
   return (
-    <section className="stack">
-      <h1>Manage Staff</h1>
-      {error && <div className="error-text">{error}</div>}
-      <form className="panel form-grid" onSubmit={submit}>
-        <input
-          placeholder="Registered user ID"
-          value={form.userId}
-          onChange={(event) => setForm((current) => ({ ...current, userId: event.target.value }))}
-        />
-        <input
-          placeholder="Staff role"
-          value={form.role}
-          onChange={(event) => setForm((current) => ({ ...current, role: event.target.value }))}
-        />
-        <select
-          value={form.status}
-          onChange={(event) => setForm((current) => ({ ...current, status: event.target.value }))}
-        >
-          <option value="assigned">Assigned</option>
-          <option value="active">Active</option>
-          <option value="inactive">Inactive</option>
-        </select>
-        <button className="button" type="submit">
-          Assign Staff
-        </button>
-      </form>
-      <div className="table-wrap panel">
-        <table>
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Role</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((item) => (
-              <tr key={item._id}>
-                <td>{item.userId ? `${item.userId.firstName} ${item.userId.lastName}` : item.userId}</td>
-                <td>{item.userId?.email}</td>
-                <td>{item.role}</td>
-                <td>{item.status}</td>
-                <td>
-                  <button className="button button--ghost" onClick={() => remove(item._id)}>
-                    Remove
-                  </button>
-                </td>
-              </tr>
-            ))}
-            {!items.length && (
-              <tr>
-                <td colSpan={5} style={{ textAlign: "center", color: "var(--color-muted)" }}>No staff assigned yet.</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+    <section className="stack fade-in">
+      <div className="events-shell panel">
+        <div className="events-shell__copy">
+          <span className="eyebrow">Event Settings</span>
+          <h1>Staff &amp; Hosts</h1>
+          <p>Assign registered users as event staff. They can scan QR codes at check-in.</p>
+        </div>
+        <Link className="button button--ghost" to="/organizer/dashboard">
+          <ArrowLeft size={14} /> Dashboard
+        </Link>
+      </div>
+
+      {error && (
+        <div className="alert alert--error">
+          <AlertCircle size={16} /> {error}
+        </div>
+      )}
+
+      <div className="panel">
+        <h2 className="manage-section-title"><UserPlus size={18} /> Assign Staff Member</h2>
+        <form onSubmit={submit} className="manage-form">
+          <div className="form-field">
+            <label className="form-label">User ID</label>
+            <input
+              className="form-input"
+              placeholder="Paste the registered user's ID"
+              value={form.userId}
+              onChange={(e) => setForm((f) => ({ ...f, userId: e.target.value }))}
+              required
+            />
+          </div>
+          <div className="form-field">
+            <label className="form-label">Role</label>
+            <input
+              className="form-input"
+              placeholder="e.g. Gate Control, VIP Host"
+              value={form.role}
+              onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))}
+            />
+          </div>
+          <div className="form-field">
+            <label className="form-label">Status</label>
+            <select
+              className="form-input"
+              value={form.status}
+              onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
+            >
+              <option value="assigned">Assigned</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+          <div className="manage-form__action">
+            <button className="button" type="submit" disabled={submitLoading}>
+              <UserPlus size={16} /> {submitLoading ? "Assigning…" : "Assign Staff"}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div className="panel">
+        <h2 className="manage-section-title"><UserCheck size={18} /> Assigned Staff</h2>
+        {loading ? (
+          <div className="table-wrap">
+            <table><tbody><SkeletonTableRows rows={3} cols={5} /></tbody></table>
+          </div>
+        ) : items.length === 0 ? (
+          <div className="empty-state" style={{ padding: "2rem 0" }}>
+            <UserCheck size={32} style={{ color: "var(--brand)", marginBottom: "0.5rem" }} />
+            <p className="text-muted">No staff assigned yet. Add someone above.</p>
+          </div>
+        ) : (
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((item) => (
+                  <tr key={item._id}>
+                    <td>
+                      <strong>
+                        {item.userId ? `${item.userId.firstName} ${item.userId.lastName}` : "—"}
+                      </strong>
+                    </td>
+                    <td><small>{item.userId?.email}</small></td>
+                    <td>{item.role}</td>
+                    <td>
+                      <span className={`status-badge status-badge--${item.status}`}>
+                        {item.status}
+                      </span>
+                    </td>
+                    <td>
+                      <button
+                        className="button button--danger button--ghost button--sm"
+                        onClick={() => remove(item._id)}
+                        disabled={deleteLoading[item._id]}
+                        type="button"
+                      >
+                        <Trash2 size={14} />
+                        {deleteLoading[item._id] ? "…" : "Remove"}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </section>
   );

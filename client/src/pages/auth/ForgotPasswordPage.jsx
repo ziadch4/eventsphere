@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { Mail, ArrowLeft, CheckCircle, FlaskConical } from "lucide-react";
 import api from "../../api/client";
 
 export default function ForgotPasswordPage() {
@@ -34,44 +35,45 @@ export default function ForgotPasswordPage() {
 
         {status === "done" ? (
           <div className="stack-sm">
-            <div className="alert alert--success">
+            <div className="alert alert--success" style={{ alignItems: "flex-start", gap: "0.6rem" }}>
+              <CheckCircle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
               <p>If an account with that email exists, a reset link has been sent.</p>
             </div>
             {demoToken && (
-              <div className="panel" style={{ background: "#fefce8", border: "1px solid #fde68a" }}>
-                <small style={{ color: "#92400e", display: "block", marginBottom: "0.4rem", fontWeight: 700 }}>
+              <div className="demo-token-box">
+                <div className="demo-token-box__header">
+                  <FlaskConical size={15} />
                   Demo mode — SMTP not configured
-                </small>
-                <small style={{ color: "#78350f", wordBreak: "break-all" }}>
-                  Use this token on the reset page: <strong>{demoToken}</strong>
-                </small>
-                <div style={{ marginTop: "0.75rem" }}>
-                  <Link
-                    className="button button--sm"
-                    to={`/reset-password?token=${demoToken}`}
-                  >
-                    Go to Reset Page
-                  </Link>
                 </div>
+                <p className="demo-token-box__desc">
+                  Use this token on the reset page:
+                </p>
+                <code className="demo-token-box__code">{demoToken}</code>
+                <Link className="button button--sm" to={`/reset-password?token=${demoToken}`}>
+                  Go to Reset Page →
+                </Link>
               </div>
             )}
-            <Link className="button button--ghost" to="/login">
-              Back to Sign In
+            <Link className="button button--ghost button--full" to="/login">
+              <ArrowLeft size={14} /> Back to Sign In
             </Link>
           </div>
         ) : (
           <form onSubmit={onSubmit} className="login-form">
             <div className="form-field">
               <label className="form-label">Email address</label>
-              <input
-                className="form-input"
-                type="email"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                autoComplete="email"
-              />
+              <div className="input-icon-wrap">
+                <Mail size={16} className="input-icon" />
+                <input
+                  className="form-input form-input--icon"
+                  type="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  autoComplete="email"
+                />
+              </div>
             </div>
 
             {error && (
@@ -86,6 +88,7 @@ export default function ForgotPasswordPage() {
 
             <div style={{ textAlign: "center", fontSize: "0.875rem", color: "var(--muted)" }}>
               <Link to="/login" style={{ color: "var(--brand-dark)", fontWeight: 700 }}>
+                <ArrowLeft size={13} style={{ display: "inline", verticalAlign: "middle", marginRight: 4 }} />
                 Back to Sign In
               </Link>
             </div>

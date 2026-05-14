@@ -65,15 +65,9 @@ export default function EventsPage({ title = "Discover Events" }) {
           : api.get(endpoint),
         api.get("/categories"),
       ]);
-      console.debug("[EventsPage] fetched events", {
-        endpoint,
-        count: eventsResponse.data.length,
-        filters: activeFilters,
-      });
       setEvents(eventsResponse.data);
       setCategories(categoriesResponse.data);
     } catch (requestError) {
-      console.error("[EventsPage] failed to fetch events", requestError);
       setEvents([]);
       setError(requestError.response?.data?.message || "Unable to load events.");
     } finally {

@@ -1,10 +1,17 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { QrCode, Calendar, CheckCircle, MapPin } from "lucide-react";
+import { QrCode, Calendar, MapPin, ScanLine, AlertCircle, Users } from "lucide-react";
 import api from "../../api/client";
-import LoadingSpinner from "../../components/common/LoadingSpinner.jsx";
+import { SkeletonList } from "../../components/common/Skeleton.jsx";
 import { formatEventDate } from "../../utils/eventHelpers.js";
 import { useAuth } from "../../context/AuthContext.jsx";
+
+const STATUS_COLORS = {
+  upcoming:  { bg: "#dcfce7", color: "#15803d", label: "Upcoming" },
+  ongoing:   { bg: "#dbeafe", color: "#1d4ed8", label: "Ongoing" },
+  completed: { bg: "#f1f5f9", color: "#475569", label: "Completed" },
+  cancelled: { bg: "#fee2e2", color: "#dc2626", label: "Cancelled" },
+};
 
 export default function HostDashboardPage() {
   const { user } = useAuth();
@@ -19,8 +26,8 @@ export default function HostDashboardPage() {
       try {
         const { data } = await api.get("/my-assignments");
         setAssignments(data);
-      } catch (err) {
-        setError("Unable to load assigned events.");
+      } catch {
+        setError("Unable to load your assigned events. Please try again.");
       } finally {
         setLoading(false);
       }
@@ -28,80 +35,107 @@ export default function HostDashboardPage() {
     load();
   }, []);
 
-  if (loading) return <LoadingSpinner label="Loading host dashboard..." />;
+  if (loading) {
+    return (
+      <section className="stack">
+        <div className="events-shell panel">
+          <div className="events-shell__copy">
+            <span className="eyebrow">Host Portal</span>
+            <h1>Host Dashboard</h1>
+          </div>
+        </div>
+        <SkeletonList rows={3} />
+      </section>
+    );
+  }
+
+  const upcomingCount = assignments.filter((e) => e.status === "upcoming" || e.status === "ongoing").length;
 
   return (
-    <section className="stack">
+    <section className="stack fade-in">
+      {/* Header */}
       <div className="events-shell panel">
         <div className="events-shell__copy">
           <span className="eyebrow">Host Portal</span>
-          <h1>Host Dashboard</h1>
-          <p>
-            Welcome, {user?.firstName}. Use the QR scanner to check in attendees at your assigned events.
-          </p>
+          <h1>Welcome, {user?.firstName}</h1>
+          <p>Use the QR scanner below to check in attendees at your assigned events.</p>
+        </div>
+        <div className="events-shell__stats">
+          <div><strong>{assignments.length}</strong><span>Assigned events</span></div>
+          <div><strong>{upcomingCount}</strong><span>Active now</span></div>
         </div>
       </div>
 
-      <div className="panel host-info-card">
-        <div className="host-info-card__icon">
-          <QrCode size={48} />
+      {/* How it works */}
+      <div className="host-guide panel">
+        <div className="host-guide__icon">
+          <ScanLine size={28} />
         </div>
-        <div>
+        <div className="host-guide__steps">
           <h3>How Check-In Works</h3>
-          <ol className="host-steps">
-            <li>Select the event you are hosting below.</li>
-            <li>Open the QR Scanner for that event.</li>
-            <li>Scan the attendee&apos;s QR code from their phone screen.</li>
-            <li>Confirm entry — the system validates and marks the ticket as used.</li>
+          <ol>
+            <li>Select your assigned event below.</li>
+            <li>Open the QR Scanner — allow camera access when prompted.</li>
+            <li>Scan the attendee's QR code from their phone screen.</li>
+            <li>The system validates instantly and marks the ticket as used.</li>
           </ol>
         </div>
       </div>
 
-      {error ? (
-        <div className="panel empty-state">
-          <p>{error}</p>
+      {/* Error state */}
+      {error && (
+        <div className="alert alert--error">
+          <AlertCircle size={16} /> {error}
         </div>
-      ) : assignments.length === 0 ? (
+      )}
+
+      {/* Event list */}
+      {!error && assignments.length === 0 ? (
         <div className="panel empty-state">
-          <QrCode size={48} />
+          <div className="empty-state__icon-wrap" style={{ background: "rgba(13,148,136,0.08)", borderRadius: "50%", width: 72, height: 72, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 1rem" }}>
+            <QrCode size={32} style={{ color: "var(--brand)" }} />
+          </div>
           <h3>No assigned events</h3>
-          <p>You have not been assigned as a host for any events yet. Contact the event organizer to be assigned.</p>
+          <p>You haven't been assigned as a host for any events yet. Contact the event organizer to get assigned.</p>
         </div>
       ) : (
-        <div className="panel">
-          <h2>Events for Check-In</h2>
-          <div className="stack-sm">
-            {assignments.map((event) => (
-              <div className="host-event-row" key={event._id}>
-                <div className="host-event-row__info">
-                  <strong>{event.eventName}</strong>
-                  <div className="host-event-row__meta">
-                    <span>
-                      <Calendar size={14} />
-                      {formatEventDate(event.eventDate)}
-                    </span>
-                    <span>
-                      <MapPin size={14} />
-                      {event.location}
-                    </span>
-                    <span className={`status-badge status-badge--${event.status}`}>
-                      {event.status}
+        <div className="stack-sm">
+          <div className="section-heading">
+            <div>
+              <h2>Your Events</h2>
+              <p>Tap "Open Scanner" on any event to begin check-in.</p>
+            </div>
+          </div>
+          {assignments.map((event) => {
+            const statusCfg = STATUS_COLORS[event.status] || STATUS_COLORS.upcoming;
+            return (
+              <div className="host-event-card panel" key={event._id}>
+                <div className="host-event-card__info">
+                  <div className="host-event-card__top">
+                    <h3 className="host-event-card__name">{event.eventName}</h3>
+                    <span
+                      className="pill"
+                      style={{ background: statusCfg.bg, color: statusCfg.color, border: "none" }}
+                    >
+                      {statusCfg.label}
                     </span>
                   </div>
+                  <div className="host-event-card__meta">
+                    <span><Calendar size={13} /> {formatEventDate(event.eventDate)}</span>
+                    <span><MapPin size={13} /> {event.location}</span>
+                  </div>
                 </div>
-                <div className="toolbar">
-                  <Link
-                    className="button"
-                    to={`/host/checkin/${event._id}`}
-                    state={{ eventName: event.eventName }}
-                  >
-                    <QrCode size={16} />
-                    Open Scanner
-                  </Link>
-                </div>
+                <Link
+                  className="button host-scan-btn"
+                  to={`/host/checkin/${event._id}`}
+                  state={{ eventName: event.eventName }}
+                >
+                  <QrCode size={16} />
+                  Open Scanner
+                </Link>
               </div>
-            ))}
-          </div>
+            );
+          })}
         </div>
       )}
     </section>

@@ -36,6 +36,7 @@ const HostDashboardPage = lazy(() => import("./pages/host/HostDashboardPage.jsx"
 const OrganizationRegistrationPage = lazy(() => import("./pages/organizer/OrganizationRegistrationPage.jsx"));
 const ForgotPasswordPage = lazy(() => import("./pages/auth/ForgotPasswordPage.jsx"));
 const ResetPasswordPage = lazy(() => import("./pages/auth/ResetPasswordPage.jsx"));
+const NotFoundPage = lazy(() => import("./pages/shared/NotFoundPage.jsx"));
 
 export default function App() {
   return (
@@ -104,7 +105,7 @@ export default function App() {
             <Route path="/admin" element={<AdminDashboardPage />} />
           </Route>
 
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
     </AppLayout>
