@@ -37,6 +37,7 @@ const OrganizationRegistrationPage = lazy(() => import("./pages/organizer/Organi
 const ForgotPasswordPage = lazy(() => import("./pages/auth/ForgotPasswordPage.jsx"));
 const ResetPasswordPage = lazy(() => import("./pages/auth/ResetPasswordPage.jsx"));
 const NotFoundPage = lazy(() => import("./pages/shared/NotFoundPage.jsx"));
+const VerifyTicketPage = lazy(() => import("./pages/shared/VerifyTicketPage.jsx"));
 
 export default function App() {
   return (
@@ -53,6 +54,7 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/verify" element={<VerifyTicketPage />} />
 
           {/* All authenticated users */}
           <Route element={<ProtectedRoute />}>

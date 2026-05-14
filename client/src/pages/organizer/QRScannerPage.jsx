@@ -15,12 +15,20 @@ export default function QRScannerPage() {
   const [scannerReady, setScannerReady] = useState(false);
   const [scannerError, setScannerError] = useState("");
 
-  const processCode = async (qrData) => {
+  const processCode = async (rawData) => {
     if (!resolvedEventId) {
       setResult({ success: false, alreadyScanned: false, message: "No event selected for check-in." });
       return;
     }
     setResult(null);
+    // Extract EMS token if the QR encodes a verify URL
+    let qrData = rawData;
+    if (rawData.startsWith("http")) {
+      try {
+        const url = new URL(rawData);
+        qrData = url.searchParams.get("t") || rawData;
+      } catch (_) { /* use rawData as-is */ }
+    }
     try {
       const { data } = await api.post("/checkin/scan", { qrData, eventId: resolvedEventId });
       setResult({

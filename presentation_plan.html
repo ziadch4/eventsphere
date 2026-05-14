@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EventSphere — Final Presentation Plan</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', Arial, sans-serif;
+      font-size: 11pt;
+      line-height: 1.6;
+      color: #1a1a2e;
+      background: #fff;
+    }
+
+    /* ── Cover Page ── */
+    .cover {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      color: #fff;
+      padding: 4rem 2rem;
+      page-break-after: always;
+    }
+
+    .cover-badge {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 50px;
+      padding: 0.4rem 1.2rem;
+      font-size: 9pt;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 2rem;
+    }
+
+    .cover h1 {
+      font-size: 42pt;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, #e2e8f0, #a5b4fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .cover-subtitle {
+      font-size: 14pt;
+      color: rgba(255,255,255,0.7);
+      margin-bottom: 3rem;
+    }
+
+    .cover-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      font-size: 11pt;
+      color: rgba(255,255,255,0.85);
+    }
+
+    .cover-meta strong { color: #a5b4fc; }
+
+    .cover-divider {
+      width: 80px;
+      height: 3px;
+      background: linear-gradient(90deg, #6366f1, #a5b4fc);
+      border-radius: 2px;
+      margin: 2rem auto;
+    }
+
+    /* ── Section pages ── */
+    .section {
+      padding: 3rem 3.5rem;
+      page-break-before: always;
+    }
+
+    .section:first-of-type { page-break-before: avoid; }
+
+    /* ── Section header ── */
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.8rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    .section-num {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1, #818cf8);
+      color: #fff;
+      font-size: 13pt;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .section-title { font-size: 18pt; font-weight: 700; color: #1a1a2e; }
+    .section-meta { font-size: 9pt; color: #64748b; margin-top: 0.1rem; }
+
+    /* ── Overview Table ── */
+    .overview-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 2rem;
+      font-size: 10pt;
+    }
+
+    .overview-table th {
+      background: #1a1a2e;
+      color: #fff;
+      padding: 0.6rem 1rem;
+      text-align: left;
+      font-weight: 600;
+    }
+
+    .overview-table td {
+      padding: 0.55rem 1rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .overview-table tr:nth-child(even) td { background: #f8fafc; }
+
+    .badge {
+      display: inline-block;
+      border-radius: 50px;
+      padding: 0.15rem 0.7rem;
+      font-size: 8.5pt;
+      font-weight: 600;
+    }
+
+    .badge-member1 { background: #dbeafe; color: #1d4ed8; }
+    .badge-member2 { background: #dcfce7; color: #15803d; }
+    .badge-member3 { background: #fce7f3; color: #9d174d; }
+    .badge-member4 { background: #fef3c7; color: #92400e; }
+
+    /* ── Slide Cards ── */
+    .slide-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      margin-bottom: 1.4rem;
+      overflow: hidden;
+    }
+
+    .slide-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.8rem 1.2rem;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .slide-num {
+      background: #6366f1;
+      color: #fff;
+      font-size: 9pt;
+      font-weight: 700;
+      border-radius: 6px;
+      padding: 0.15rem 0.5rem;
+      white-space: nowrap;
+    }
+
+    .slide-title-text {
+      font-weight: 700;
+      font-size: 12pt;
+      color: #1a1a2e;
+      flex: 1;
+    }
+
+    .slide-time {
+      font-size: 9pt;
+      color: #6366f1;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .slide-body { padding: 1rem 1.2rem; }
+
+    .slide-body h4 {
+      font-size: 9.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6366f1;
+      margin-bottom: 0.4rem;
+      margin-top: 0.9rem;
+    }
+
+    .slide-body h4:first-child { margin-top: 0; }
+
+    .slide-body p { color: #374151; font-size: 10.5pt; margin-bottom: 0.3rem; }
+
+    .slide-body ul {
+      list-style: none;
+      padding: 0;
+      color: #374151;
+    }
+
+    .slide-body ul li {
+      padding: 0.18rem 0 0.18rem 1.2rem;
+      position: relative;
+      font-size: 10.5pt;
+    }
+
+    .slide-body ul li::before {
+      content: "→";
+      position: absolute;
+      left: 0;
+      color: #6366f1;
+      font-weight: 700;
+    }
+
+    .script-box {
+      background: #fafafa;
+      border-left: 3px solid #6366f1;
+      border-radius: 0 6px 6px 0;
+      padding: 0.8rem 1rem;
+      font-style: italic;
+      font-size: 10pt;
+      color: #4b5563;
+      margin-top: 0.6rem;
+    }
+
+    /* ── Demo section ── */
+    .demo-flow {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      margin-bottom: 1.2rem;
+      overflow: hidden;
+    }
+
+    .demo-flow-header {
+      background: #0f3460;
+      color: #fff;
+      padding: 0.6rem 1.2rem;
+      font-weight: 700;
+      font-size: 11pt;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .demo-flow-header .flow-time {
+      font-size: 9pt;
+      color: rgba(255,255,255,0.7);
+      font-weight: 400;
+    }
+
+    .demo-step {
+      display: flex;
+      gap: 1rem;
+      padding: 0.6rem 1.2rem;
+      border-bottom: 1px solid #f1f5f9;
+      align-items: flex-start;
+    }
+
+    .demo-step:last-child { border-bottom: none; }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      background: #6366f1;
+      color: #fff;
+      border-radius: 50%;
+      font-size: 8.5pt;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
+
+    .step-desc { font-size: 10.5pt; color: #374151; }
+    .step-note { font-size: 9pt; color: #6b7280; font-style: italic; }
+
+    /* ── Team table ── */
+    .team-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5pt;
+      margin-bottom: 1.5rem;
+    }
+
+    .team-table th {
+      background: #0f3460;
+      color: #fff;
+      padding: 0.6rem 1rem;
+      text-align: left;
+      font-weight: 600;
+    }
+
+    .team-table td {
+      padding: 0.7rem 1rem;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+
+    .team-table tr:nth-child(even) td { background: #f8fafc; }
+
+    /* ── Credentials table ── */
+    .creds-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10pt;
+      margin: 1rem 0;
+    }
+
+    .creds-table th {
+      background: #374151;
+      color: #fff;
+      padding: 0.5rem 0.9rem;
+      text-align: left;
+      font-size: 9.5pt;
+    }
+
+    .creds-table td {
+      padding: 0.45rem 0.9rem;
+      border-bottom: 1px solid #e2e8f0;
+      font-family: 'Courier New', monospace;
+      font-size: 9.5pt;
+    }
+
+    .creds-table tr:nth-child(even) td { background: #f9fafb; }
+
+    /* ── Checklist ── */
+    .checklist { list-style: none; padding: 0; }
+
+    .checklist li {
+      padding: 0.4rem 0 0.4rem 1.8rem;
+      position: relative;
+      font-size: 10.5pt;
+      color: #374151;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .checklist li::before {
+      content: "☐";
+      position: absolute;
+      left: 0;
+      color: #6366f1;
+      font-size: 13pt;
+      line-height: 1.3;
+    }
+
+    /* ── Timeline bar ── */
+    .timeline {
+      display: flex;
+      gap: 0;
+      border-radius: 8px;
+      overflow: hidden;
+      margin: 1.5rem 0;
+      height: 36px;
+    }
+
+    .tl-segment {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8pt;
+      font-weight: 700;
+      color: #fff;
+      text-align: center;
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 0 4px;
+    }
+
+    .tl-seg1 { background: #6366f1; flex: 5; }
+    .tl-seg2 { background: #0ea5e9; flex: 8; }
+    .tl-seg3 { background: #10b981; flex: 5; }
+    .tl-seg4 { background: #f59e0b; flex: 2; }
+
+    .tl-legend {
+      display: flex;
+      gap: 1.5rem;
+      font-size: 9pt;
+      margin-top: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tl-item { display: flex; align-items: center; gap: 0.4rem; }
+    .tl-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+    /* ── Alert/info boxes ── */
+    .info-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 0.8rem 1rem;
+      margin: 1rem 0;
+      font-size: 10.5pt;
+      color: #1e40af;
+    }
+
+    .warning-box {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 8px;
+      padding: 0.8rem 1rem;
+      margin: 1rem 0;
+      font-size: 10.5pt;
+      color: #92400e;
+    }
+
+    /* ── Print tweaks ── */
+    @media print {
+      body { font-size: 10.5pt; }
+      .cover { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .section-num, .slide-num, .step-num, .overview-table th,
+      .team-table th, .creds-table th, .demo-flow-header,
+      .tl-segment, .timeline { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .section { padding: 2.2rem 2.8rem; }
+      .slide-card { break-inside: avoid; }
+      .demo-flow { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════ COVER ═══════════════ -->
+<div class="cover">
+  <div class="cover-badge">COE416 — Software Engineering &nbsp;|&nbsp; Lebanese American University</div>
+  <h1>EventSphere</h1>
+  <p class="cover-subtitle">Event Management Platform — Final Presentation Plan</p>
+  <div class="cover-divider"></div>
+  <div class="cover-meta">
+    <div><strong>Team:</strong> Ali Badran &nbsp;·&nbsp; Hayfa Siblini &nbsp;·&nbsp; Layane Kanso &nbsp;·&nbsp; Mohamad Ziad Chatila</div>
+    <div><strong>Total Duration:</strong> 20 minutes &nbsp;|&nbsp; 8 slides + live demo</div>
+    <div><strong>Stack:</strong> Node.js · Express · MongoDB · React · Vite · JWT</div>
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 1 — OVERVIEW ═══════════════ -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">1</div>
+    <div>
+      <div class="section-title">Presentation Overview</div>
+      <div class="section-meta">Time budget &amp; member assignments at a glance</div>
+    </div>
+  </div>
+
+  <div class="timeline">
+    <div class="tl-segment tl-seg1">Intro · 5 min</div>
+    <div class="tl-segment tl-seg2">Live Demo · 8 min</div>
+    <div class="tl-segment tl-seg3">Architecture · 5 min</div>
+    <div class="tl-segment tl-seg4">Q&amp;A · 2 min</div>
+  </div>
+  <div class="tl-legend">
+    <div class="tl-item"><div class="tl-dot" style="background:#6366f1"></div> Intro &amp; Problem (5 min)</div>
+    <div class="tl-item"><div class="tl-dot" style="background:#0ea5e9"></div> Live Demo (8 min)</div>
+    <div class="tl-item"><div class="tl-dot" style="background:#10b981"></div> Architecture &amp; Wrap-up (5 min)</div>
+    <div class="tl-item"><div class="tl-dot" style="background:#f59e0b"></div> Q&amp;A (2 min)</div>
+  </div>
+
+  <table class="overview-table">
+    <thead>
+      <tr>
+        <th>Slide</th>
+        <th>Title</th>
+        <th>Time</th>
+        <th>Speaker</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td>Title &amp; Team Intro</td>
+        <td>1 min</td>
+        <td><span class="badge badge-member1">Ziad</span></td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>Problem &amp; Motivation</td>
+        <td>1.5 min</td>
+        <td><span class="badge badge-member2">Hayfa</span></td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>Solution Overview &amp; Roles</td>
+        <td>1.5 min</td>
+        <td><span class="badge badge-member2">Hayfa</span></td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td>Live Demo — Attendee Flow</td>
+        <td>3 min</td>
+        <td><span class="badge badge-member1">Ziad</span></td>
+      </tr>
+      <tr>
+        <td>5</td>
+        <td>Live Demo — Organizer + QR Flow</td>
+        <td>3 min</td>
+        <td><span class="badge badge-member3">Layane</span></td>
+      </tr>
+      <tr>
+        <td>6</td>
+        <td>Live Demo — Admin Panel</td>
+        <td>2 min</td>
+        <td><span class="badge badge-member4">Ali</span></td>
+      </tr>
+      <tr>
+        <td>7</td>
+        <td>System Architecture &amp; Tech Stack</td>
+        <td>2.5 min</td>
+        <td><span class="badge badge-member4">Ali</span></td>
+      </tr>
+      <tr>
+        <td>8</td>
+        <td>Challenges, Reflection &amp; Next Steps</td>
+        <td>2.5 min</td>
+        <td><span class="badge badge-member3">Layane</span></td>
+      </tr>
+      <tr>
+        <td>—</td>
+        <td>Q&amp;A</td>
+        <td>2 min</td>
+        <td>All</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="info-box">
+    <strong>Setup tip:</strong> Have the browser open at <strong>http://localhost:5173</strong> before the presentation starts.
+    Run <code>npm run dev</code> in both <code>/server</code> and <code>/client</code> and seed demo data with <code>npm run seed</code> from the server folder.
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 2 — SLIDES ═══════════════ -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">2</div>
+    <div>
+      <div class="section-title">Slide Scripts</div>
+      <div class="section-meta">Content outline + verbatim speaker notes for each slide</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 1 -->
+  <div class="slide-card">
+    <div class="slide-header">
+      <div class="slide-num">Slide 1</div>
+      <div class="slide-title-text">Title &amp; Team Introduction</div>
+      <div class="slide-time">⏱ 1 min — Ziad</div>
+    </div>
+    <div class="slide-body">
+      <h4>On Screen</h4>
+      <ul>
+        <li>Project name: <strong>EventSphere</strong></li>
+        <li>Tagline: "A full-stack event management platform built for real-world use"</li>
+        <li>Team member names + roles (if assigned)</li>
+        <li>Course: COE416 — Lebanese American University</li>
+      </ul>
+      <h4>Speaker Script (Ziad)</h4>
+      <div class="script-box">
+        "Good [morning/afternoon], everyone. We are Group 8, and today we're presenting EventSphere — a full-stack event management platform we designed and built from scratch for COE416. My name is Ziad, and our team also includes Hayfa, Layane, and Ali. Over the next 20 minutes, we'll walk you through the problem we set out to solve, a live demo of the working system, and the engineering decisions behind it."
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2 -->
+  <div class="slide-card">
+    <div class="slide-header">
+      <div class="slide-num">Slide 2</div>
+      <div class="slide-title-text">Problem &amp; Motivation</div>
+      <div class="slide-time">⏱ 1.5 min — Hayfa</div>
+    </div>
+    <div class="slide-body">
+      <h4>On Screen</h4>
+      <ul>
+        <li>Pain points of manual event management (spreadsheets, WhatsApp groups, paper tickets)</li>
+        <li>3–4 bullet problems: scattered RSVPs, no role coordination, no real-time capacity tracking, no digital check-in</li>
+        <li>Target users: attendees, organizers, hosts, admins</li>
+      </ul>
+      <h4>Speaker Script (Hayfa)</h4>
+      <div class="script-box">
+        "Event management today is fragmented. Organizers juggle spreadsheets for registrations, WhatsApp groups for staff coordination, and paper tickets at the door. There's no single system that connects attendees, organizers, hosts, and administrators. Overselling happens, duplicate check-ins go undetected, and approval processes are manual and slow. EventSphere was designed specifically to solve these problems — in one integrated platform, for four distinct user roles."
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3 -->
+  <div class="slide-card">
+    <div class="slide-header">
+      <div class="slide-num">Slide 3</div>
+      <div class="slide-title-text">Solution Overview &amp; Roles</div>
+      <div class="slide-time">⏱ 1.5 min — Hayfa</div>
+    </div>
+    <div class="slide-body">
+      <h4>On Screen</h4>
+      <ul>
+        <li>Four roles in a 2×2 grid: Attendee · Organizer · Host · Admin</li>
+        <li>One sentence describing each role's core function</li>
+        <li>Key numbers: 27 seeded events, 12 categories, full QR check-in pipeline</li>
+      </ul>
+      <h4>Role Descriptions (for slide bullets)</h4>
+      <ul>
+        <li><strong>Attendee</strong> — browse, book, pay (simulated), track tickets, QR wallet</li>
+        <li><strong>Organizer</strong> — create events, manage ticket types, staff, schedules, view revenue reports</li>
+        <li><strong>Host</strong> — assigned to events by organizer, scans QR codes at the door</li>
+        <li><strong>Admin</strong> — approves tickets and organizer registrations, monitors platform activity</li>
+      </ul>
+      <h4>Speaker Script (Hayfa)</h4>
+      <div class="script-box">
+        "EventSphere serves four distinct roles. Attendees can discover and book events, track their tickets, and show a QR code at the door. Organizers have a full dashboard to create events, set ticket tiers, manage staff, and view revenue analytics. Hosts are assigned to specific events and perform QR-based check-in on the day. And Admins oversee the whole platform — approving requests, monitoring activity, and sending email reminders. Every role has a dedicated UI built specifically around its responsibilities."
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4 -->
+  <div class="slide-card">
+    <div class="slide-header">
+      <div class="slide-num">Slide 4</div>
+      <div class="slide-title-text">Live Demo — Attendee Flow</div>
+      <div class="slide-time">⏱ 3 min — Ziad</div>
+    </div>
+    <div class="slide-body">
+      <h4>What to Show</h4>
+      <ul>
+        <li>Log in as attendee (<code>rana.hassan@email.com</code> / <code>attendee123</code>)</li>
+        <li>Browse event discovery page — highlight search &amp; category filters</li>
+        <li>Open an event detail — show ticket tiers, price, remaining capacity</li>
+        <li>Book a ticket — simulate payment, see confirmation</li>
+        <li>Go to My Tickets — show booked ticket, Pending Approval badge</li>
+        <li>Go to Favorites — show saved events with correct pricing</li>
+        <li>Open notification inbox — show booking notification</li>
+      </ul>
+      <h4>Speaker Script (Ziad)</h4>
+      <div class="script-box">
+        "Let me show you what an attendee experiences. I'll log in as Rana Hassan, one of our demo attendees. On the home screen she sees upcoming events filtered by category and location. She can search, filter, and browse. Let me open this event — you can see the ticket tiers and available spots. I'll book a Standard ticket. The system processes the booking atomically — meaning it checks availability and locks the seat in the same operation to prevent overselling. The ticket is now in her wallet with a Pending Approval status. She can also save events to her Favorites — and notice the pricing displays correctly for both free and paid events."
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5 -->
+  <div class="slide-card">
+    <div class="slide-header">
+      <div class="slide-num">Slide 5</div>
+      <div class="slide-title-text">Live Demo — Organizer + Host QR Flow</div>
+      <div class="slide-time">⏱ 3 min — Layane</div>
+    </div>
+    <div class="slide-body">
+      <h4>What to Show</h4>
+      <ul>
+        <li>Log in as organizer (<code>omar@eventsphere.demo</code> / <code>Password123!</code>)</li>
+        <li>Show event list — open one event's management panel</li>
+        <li>Show revenue chart (Recharts bar chart)</li>
+        <li>Navigate to Manage Staff — show host assignment UI</li>
+        <li>Approve the ticket submitted by the attendee (or switch to Admin for this — see note)</li>
+        <li>Log in as host (<code>lina@eventsphere.demo</code> / <code>Password123!</code>)</li>
+        <li>Open scanner on assigned event — scan the QR from attendee's phone / screen</li>
+        <li>Show success message and duplicate-scan prevention</li>
+      </ul>
+      <h4>Speaker Script (Layane)</h4>
+      <div class="script-box">
+        "Now let me show the organizer's perspective. Omar logs in and sees his full dashboard — a list of his events and a revenue chart showing ticket sales over time. He can drill into any event to manage ticket types, schedules, vendors, and staff. He's assigned Lina as a host for this event. Now — the ticket Rana booked needs approval. That happens in the Admin panel, which Ali will cover next. But once approved, let me switch to Lina the host. She opens her scanner, we hold up the QR code — it validates instantly. If we try to scan the same code again, the system rejects it immediately. No duplicate entries. That's the end-to-end event flow."
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6 -->
+  <div class="slide-card">
+    <div class="slide-header">
+      <div class="slide-num">Slide 6</div>
+      <div class="slide-title-text">Live Demo — Admin Panel</div>
+      <div class="slide-time">⏱ 2 min — Ali</div>
+    </div>
+    <div class="slide-body">
+      <h4>What to Show</h4>
+      <ul>
+        <li>Log in as admin (<code>admin@eventsphere.com</code> / <code>admin123</code>)</li>
+        <li>Show Ticket Approvals tab — approve or reject the pending booking</li>
+        <li>Show Organization Approvals tab — approve/reject new organizer registrations</li>
+        <li>Show Email Logs tab — all sent emails stored in DB (preview-mode or real SMTP)</li>
+        <li>Optionally: trigger an event reminder email</li>
+      </ul>
+      <h4>Speaker Script (Ali)</h4>
+      <div class="script-box">
+        "The Admin has platform-wide oversight. From this dashboard I can see all pending ticket requests across every event. I'll approve Rana's ticket — she'll receive an email confirmation automatically. The email logs tab shows every email that's been sent through the platform, stored in the database. Even if SMTP isn't configured, emails are logged here for review. I can also manage organizer registration requests — if a new organization signs up, they won't be able to create events until an admin approves them. This approval layer ensures quality control across the platform."
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7 -->
+  <div class="slide-card">
+    <div class="slide-header">
+      <div class="slide-num">Slide 7</div>
+      <div class="slide-title-text">System Architecture &amp; Tech Stack</div>
+      <div class="slide-time">⏱ 2.5 min — Ali</div>
+    </div>
+    <div class="slide-body">
+      <h4>On Screen — Architecture Diagram (describe or draw)</h4>
+      <ul>
+        <li><strong>Client:</strong> React 18 + Vite → Axios → REST API</li>
+        <li><strong>Server:</strong> Express.js on Node.js → controllers → Mongoose → MongoDB</li>
+        <li><strong>Auth:</strong> JWT stored in localStorage, decoded server-side via middleware</li>
+        <li><strong>Email:</strong> Nodemailer (Gmail SMTP or preview/log mode)</li>
+        <li><strong>QR:</strong> QR code generated per ticket, scanned via html5-qrcode</li>
+      </ul>
+      <h4>Key Engineering Decisions</h4>
+      <ul>
+        <li>MVC separation: routes → controllers → models (no fat routes)</li>
+        <li>Atomic ticket booking with Mongoose transactions to prevent oversell</li>
+        <li>Role-based middleware applied at route level — not scattered in controllers</li>
+        <li>Email decoupled from booking flow — runs async, failure doesn't break booking</li>
+        <li>Seed script for reproducible demo environments (npm run seed:reset)</li>
+      </ul>
+      <h4>Speaker Script (Ali)</h4>
+      <div class="script-box">
+        "The architecture follows a clean client-server separation. On the frontend, React 18 with Vite communicates with the backend through an Axios API client. The backend is an Express.js REST API organized in an MVC pattern — routes delegate to controllers, controllers use Mongoose models, and middleware handles auth and error normalization centrally. Authentication uses JWT — the token is verified in a middleware layer before any protected route runs. One key engineering decision was making ticket booking atomic: availability check and seat reservation happen in a single Mongoose operation, so two simultaneous bookings can't both succeed for the last available seat."
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8 -->
+  <div class="slide-card">
+    <div class="slide-header">
+      <div class="slide-num">Slide 8</div>
+      <div class="slide-title-text">Challenges, Reflection &amp; Next Steps</div>
+      <div class="slide-time">⏱ 2.5 min — Layane</div>
+    </div>
+    <div class="slide-body">
+      <h4>Challenges (pick 3–4)</h4>
+      <ul>
+        <li>Coordinating four user roles without duplicating auth/business logic</li>
+        <li>QR check-in: ensuring one-time use with atomic scan validation</li>
+        <li>Role-based frontend routing: protecting pages without a backend round-trip on every navigation</li>
+        <li>Email reliability: graceful degradation when SMTP isn't configured</li>
+      </ul>
+      <h4>What We Learned</h4>
+      <ul>
+        <li>The SRS phase forced us to think through edge cases before writing code — that saved significant rework</li>
+        <li>Database schema design decisions made early (e.g., embedded vs referenced sub-documents) had long-lasting effects</li>
+        <li>Testing the QR flow end-to-end revealed 3 bugs that unit tests wouldn't have caught</li>
+      </ul>
+      <h4>If We Had More Time</h4>
+      <ul>
+        <li>Real payment integration (Stripe)</li>
+        <li>Mobile app (React Native)</li>
+        <li>Real-time updates via WebSockets (live capacity counter)</li>
+        <li>Advanced analytics for organizers</li>
+      </ul>
+      <h4>Speaker Script (Layane)</h4>
+      <div class="script-box">
+        "Building EventSphere taught us as much about software engineering as any lecture. The hardest challenge was coordinating four distinct user flows without letting the codebase turn into spaghetti — the SRS document we wrote earlier in the semester was genuinely useful here, because it forced us to define role boundaries before touching the code. The QR check-in feature in particular required us to think carefully about race conditions and atomic operations — something you don't encounter in simple CRUD apps. If we were to continue developing EventSphere, our top priority would be a real payment gateway and real-time capacity updates via WebSockets. Thank you — we're happy to take questions."
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 3 — DEMO SCRIPT ═══════════════ -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">3</div>
+    <div>
+      <div class="section-title">Live Demo — Step-by-Step Script</div>
+      <div class="section-meta">Exact click-by-click flow for all 3 demo flows + error case</div>
+    </div>
+  </div>
+
+  <!-- Flow 1 -->
+  <div class="demo-flow">
+    <div class="demo-flow-header">
+      Flow 1: Attendee Books a Ticket
+      <span class="flow-time">~3 min · Ziad</span>
+    </div>
+    <div class="demo-step">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-desc">Open <strong>http://localhost:5173</strong> in the browser</div>
+        <div class="step-note">Make sure server is running on port 5000</div>
+      </div>
+    </div>
+    <div class="demo-step">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-desc">Click <strong>Log In</strong> → enter <code>rana.hassan@email.com</code> / <code>attendee123</code></div>
+      </div>
+    </div>
+    <div class="demo-step">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-desc">Land on event discovery → show search bar and category filters</div>
+        <div class="step-note">Click 2–3 categories to show filtering works</div>
+      </div>
+    </div>
+    <div class="demo-step">
+      <div class="step-num">4</div>
+      <div>
+        <div class="step-desc">Click on any upcoming event → show event detail page with ticket tiers, capacity, schedule</div>
+      </div>
+    </div>
+    <div class="demo-step">
+      <div class="step-num">5</div>
+      <div>
+        <div class="step-desc">Click <strong>Book Now</strong> on a Standard ticket → fill in the simulated payment form → confirm</div>
+      </div>
+    </div>
+    <div class="demo-step">
+      <div class="step-num">6</div>
+      <div>
+        <div class="step-desc">Navigate to <strong>My Tickets</strong> → show ticket with "Pending Approval" status</div>
+        <div class="step-note">Point out the status badge and "awaiting admin approval" messaging</div>
+      </div>
+    </div>
+    <div class="demo-step">
+      <div class="step-num">7</div>
+      <div>
+        <div class="step-desc">Navigate to <strong>Favorites</strong> → show saved events with correct pricing labels</div>
+      </div>
+    </div>
+    <div class="demo-step">
+      <div class="step-num">8</div>
+      <div>
+        <div class="step-desc">Open <strong>Notifications</strong> inbox → show booking confirmation notification</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flow 2 -->
+  <div class="demo-flow">
+    <div class="demo-flow-header">
+      Flow 2: Admin Approves → Host Scans QR
+      <span class="flow-time">~3 min · Ali + Layane</span>
+    </div>
+    <div class="demo-step">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-desc">Log out → log in as Admin: <code>admin@eventsphere.com</code> / <code>admin123</code></div>
+      </div>
+    </div>
+    <div class="demo-step">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-desc">Go to <strong>Ticket Approvals</strong> tab → find Rana's pending ticket → click <strong>Approve</strong></div>
+        <div class="step-note">Mention: rejection also possible; email sent either way</div>
+      </div>
+    </div>
+    <div class="demo-step">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-desc">Click <strong>Email Logs</strong> tab → show the confirmation email stored in DB</div>
+      </div>
+    </div>
+    <div class="demo-step">
+      <div class="step-num">4</div>
+      <div>
+        <div class="step-desc">Log out → log in as Attendee again → go to My Tickets → show "Confirmed" badge → click <strong>Show QR Code</strong></div>
+      </div>
+    </div>
+    <div class="demo-step">
+      <div class="step-num">5</div>
+      <div>
+        <div class="step-desc">Log out → log in as Host: <code>lina@eventsphere.demo</code> / <code>Password123!</code></div>
+      </div>
+    </div>
+    <div class="demo-step">
+      <div class="step-num">6</div>
+      <div>
+        <div class="step-desc">Click <strong>Open Scanner</strong> on the assigned event → camera activates</div>
+      </div>
+    </div>
+    <div class="demo-step">
+      <div class="step-num">7</div>
+      <div>
+        <div class="step-desc">Hold the QR code (from attendee screen or printed) up to the camera → system shows ✅ check-in success</div>
+      </div>
+    </div>
+    <div class="demo-step">
+      <div class="step-num">8</div>
+      <div>
+        <div class="step-desc">Scan the <em>same</em> QR code again → system shows ❌ "ticket already used" — duplicate scan blocked</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flow 3 -->
+  <div class="demo-flow">
+    <div class="demo-flow-header">
+      Flow 3: Organizer Dashboard
+      <span class="flow-time">~2 min · Layane</span>
+    </div>
+    <div class="demo-step">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-desc">Log in as Organizer: <code>omar@eventsphere.demo</code> / <code>Password123!</code></div>
+      </div>
+    </div>
+    <div class="demo-step">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-desc">Show the <strong>My Events</strong> list with stats (bookings, revenue)</div>
+      </div>
+    </div>
+    <div class="demo-step">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-desc">Click into an event → show the Revenue Chart (bar chart via Recharts)</div>
+      </div>
+    </div>
+    <div class="demo-step">
+      <div class="step-num">4</div>
+      <div>
+        <div class="step-desc">Navigate to <strong>Manage Staff</strong> → show assigned hosts</div>
+      </div>
+    </div>
+    <div class="demo-step">
+      <div class="step-num">5</div>
+      <div>
+        <div class="step-desc">Navigate to <strong>Manage Registrations</strong> → show list with status badges (Pending / Confirmed / Rejected)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error case -->
+  <div class="demo-flow">
+    <div class="demo-flow-header" style="background:#7f1d1d;">
+      Error Case (Optional — if time allows)
+      <span class="flow-time">30 sec</span>
+    </div>
+    <div class="demo-step">
+      <div class="step-num">!</div>
+      <div>
+        <div class="step-desc">Try to book a sold-out ticket type → show "No tickets available" message</div>
+        <div class="step-note">Shows atomic oversell prevention — the capacity check in the booking route</div>
+      </div>
+    </div>
+    <div class="demo-step">
+      <div class="step-num">!</div>
+      <div>
+        <div class="step-desc">Try to access <strong>/admin</strong> while logged in as an attendee → show 403 / redirect to events</div>
+        <div class="step-note">Shows role-based access control working correctly</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="warning-box">
+    <strong>Demo backup plan:</strong> If the camera doesn't work for QR scanning, open the QR code on the attendee screen and use a phone's camera app to scan it. The host system also accepts manual ticket ID lookup — you can type the ticket ID directly if needed.
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 4 — TEAM ASSIGNMENTS ═══════════════ -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">4</div>
+    <div>
+      <div class="section-title">Team Member Assignments</div>
+      <div class="section-meta">Who speaks when and what they own</div>
+    </div>
+  </div>
+
+  <table class="team-table">
+    <thead>
+      <tr>
+        <th>Member</th>
+        <th>Sections</th>
+        <th>Time</th>
+        <th>Speaking Points</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Mohamad Ziad Chatila</strong></td>
+        <td>Slide 1 (Intro) + Slide 4 (Attendee Demo)</td>
+        <td>~4 min</td>
+        <td>Opens presentation, team introductions, attendee booking flow demo</td>
+      </tr>
+      <tr>
+        <td><strong>Hayfa Siblini</strong></td>
+        <td>Slides 2–3 (Problem + Solution)</td>
+        <td>~3 min</td>
+        <td>Problem statement, motivation, four-role system overview</td>
+      </tr>
+      <tr>
+        <td><strong>Layane Kanso</strong></td>
+        <td>Slide 5 (Organizer Demo) + Slide 8 (Challenges)</td>
+        <td>~5 min</td>
+        <td>Organizer dashboard, host QR flow, challenges &amp; lessons learned</td>
+      </tr>
+      <tr>
+        <td><strong>Ali Badran</strong></td>
+        <td>Slide 6 (Admin Demo) + Slide 7 (Architecture)</td>
+        <td>~4.5 min</td>
+        <td>Admin approval panel, email logs, system architecture, tech stack decisions</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="info-box">
+    <strong>Q&amp;A strategy:</strong> All four members stand/sit together. Ali handles architecture questions. Ziad handles frontend/UX questions. Layane handles challenges/process questions. Hayfa handles requirements/SRS questions. If unsure, say "Great question — we thought about that too. We didn't have time to implement it, but the approach would be..."
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 5 — CREDENTIALS ═══════════════ -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">5</div>
+    <div>
+      <div class="section-title">Demo Credentials Quick Reference</div>
+      <div class="section-meta">Print this page and keep it at the presenter's station</div>
+    </div>
+  </div>
+
+  <table class="creds-table">
+    <thead>
+      <tr>
+        <th>Role</th>
+        <th>Email</th>
+        <th>Password</th>
+        <th>Used in Slide</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Admin</td>
+        <td>admin@eventsphere.com</td>
+        <td>admin123</td>
+        <td>Slide 6</td>
+      </tr>
+      <tr>
+        <td>Organizer</td>
+        <td>omar@eventsphere.demo</td>
+        <td>Password123!</td>
+        <td>Slide 5</td>
+      </tr>
+      <tr>
+        <td>Organizer (alt)</td>
+        <td>lara@eventsphere.demo</td>
+        <td>Password123!</td>
+        <td>Backup</td>
+      </tr>
+      <tr>
+        <td>Host</td>
+        <td>lina@eventsphere.demo</td>
+        <td>Password123!</td>
+        <td>Slide 5</td>
+      </tr>
+      <tr>
+        <td>Attendee</td>
+        <td>rana.hassan@email.com</td>
+        <td>attendee123</td>
+        <td>Slide 4</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="warning-box">
+    <strong>Before the presentation:</strong> Run <code>npm run seed:reset</code> from the <code>/server</code> folder to get a clean state. This wipes and reseeds all demo data so there are no leftover bookings or approvals from previous testing sessions. Then restart the server.
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 6 — CHECKLIST ═══════════════ -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">6</div>
+    <div>
+      <div class="section-title">Pre-Presentation Checklist</div>
+      <div class="section-meta">Complete this 30 minutes before the presentation</div>
+    </div>
+  </div>
+
+  <ul class="checklist">
+    <li>Run <code>npm run seed:reset</code> from <code>/server</code> to wipe and reseed demo data</li>
+    <li>Start backend: <code>cd server &amp;&amp; npm run dev</code> → confirm running on port 5000</li>
+    <li>Start frontend: <code>cd client &amp;&amp; npm run dev</code> → confirm opening at localhost:5173</li>
+    <li>Open browser at <strong>http://localhost:5173</strong> — verify events page loads</li>
+    <li>Test login for all 4 demo accounts (admin, organizer, host, attendee)</li>
+    <li>Pre-book one ticket as attendee (for admin to approve during demo)</li>
+    <li>Verify QR scanner works with the device camera (check browser camera permissions)</li>
+    <li>Have the QR code visible on a second screen or phone for the scanning demo</li>
+    <li>Slides open in separate window — test slide transitions</li>
+    <li>Timer ready — designate someone to track 20-minute total</li>
+    <li>Credentials printout at presenter's station (see Section 5)</li>
+    <li>All team members know their speaking sections and starting cue</li>
+  </ul>
+</div>
+
+<!-- ═══════════════ FOOTER ═══════════════ -->
+<div style="padding: 2rem 3.5rem; border-top: 2px solid #e2e8f0; text-align: center; color: #94a3b8; font-size: 9pt; margin-top: 1rem;">
+  EventSphere — COE416 Software Engineering &nbsp;|&nbsp; Group 8 &nbsp;|&nbsp; Lebanese American University
+  &nbsp;·&nbsp; Ali Badran · Hayfa Siblini · Layane Kanso · Mohamad Ziad Chatila
+</div>
+
+</body>
+</html>

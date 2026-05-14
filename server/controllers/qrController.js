@@ -6,6 +6,7 @@ import Attendance from "../models/Attendance.js";
 import Event from "../models/Event.js";
 import StaffAssignment from "../models/StaffAssignment.js";
 import User from "../models/User.js";
+import TicketType from "../models/TicketType.js";
 
 const canScanEvent = async (userId, eventId) => {
   const event = await Event.findById(eventId);
@@ -56,7 +57,13 @@ export const getTicketQRCode = asyncHandler(async (req, res) => {
     return res.status(400).json({ message: "This ticket has been cancelled." });
   }
 
-  const qrImage = await QRCodeLib.toDataURL(qrCode.qrData, {
+  const clientUrl = (process.env.CLIENT_URL && !process.env.CLIENT_URL.includes("localhost"))
+    ? process.env.CLIENT_URL
+    : "https://event-sphere1-ay8126k5x-ziad-s-projects3.vercel.app";
+
+  const verifyUrl = `${clientUrl}/verify?t=${encodeURIComponent(qrCode.qrData)}`;
+
+  const qrImage = await QRCodeLib.toDataURL(verifyUrl, {
     width: 300,
     margin: 2,
     color: { dark: "#000000", light: "#ffffff" },
@@ -194,6 +201,35 @@ export const scanQRCode = asyncHandler(async (req, res) => {
     attendee: attendee
       ? { name: `${attendee.firstName} ${attendee.lastName}`, email: attendee.email }
       : null,
+    bookingReference: ticket.bookingReference,
+  });
+});
+
+export const publicVerifyTicket = asyncHandler(async (req, res) => {
+  const { t } = req.query;
+  if (!t) return res.status(400).json({ valid: false, message: "No token provided." });
+
+  const qrCode = await QRCode.findOne({ qrData: t });
+  if (!qrCode) return res.status(404).json({ valid: false, message: "QR code not recognized." });
+
+  const ticket = await Ticket.findById(qrCode.ticketId)
+    .populate("eventId", "eventName eventDate location")
+    .populate("ticketTypeId", "typeName")
+    .populate("userId", "firstName lastName");
+
+  if (!ticket) return res.status(404).json({ valid: false, message: "Ticket not found." });
+
+  const isValid = ticket.bookingStatus === "confirmed" && !qrCode.isUsed;
+
+  res.json({
+    valid: isValid,
+    isUsed: qrCode.isUsed,
+    status: ticket.bookingStatus,
+    eventName: ticket.eventId?.eventName || "Unknown Event",
+    eventDate: ticket.eventId?.eventDate,
+    location: ticket.eventId?.location,
+    ticketType: ticket.ticketTypeId?.typeName || "General",
+    attendeeName: ticket.userId ? `${ticket.userId.firstName} ${ticket.userId.lastName}` : "Attendee",
     bookingReference: ticket.bookingReference,
   });
 });
