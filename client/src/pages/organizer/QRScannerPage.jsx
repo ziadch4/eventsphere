@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
-import { AlertTriangle, CheckCircle, QrCode, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle, QrCode, XCircle, ScanLine } from "lucide-react";
 import api from "../../api/client";
 
 export default function QRScannerPage() {
@@ -10,25 +10,27 @@ export default function QRScannerPage() {
   const eventName = location.state?.eventName;
 
   const scannerRef = useRef(null);
+  const pendingRef = useRef(false); // prevents double-scan while confirm is shown
   const [manualCode, setManualCode] = useState("");
   const [result, setResult] = useState(null);
-  const [scannerReady, setScannerReady] = useState(false);
   const [scannerError, setScannerError] = useState("");
+  const [pendingCode, setPendingCode] = useState(null); // QR detected, waiting for host to confirm
+  const [confirming, setConfirming] = useState(false);
+
+  const extractToken = (raw) => {
+    if (raw.startsWith("http")) {
+      try {
+        const url = new URL(raw);
+        return url.searchParams.get("t") || raw;
+      } catch (_) { return raw; }
+    }
+    return raw;
+  };
 
   const processCode = async (rawData) => {
-    if (!resolvedEventId) {
-      setResult({ success: false, alreadyScanned: false, message: "No event selected for check-in." });
-      return;
-    }
-    setResult(null);
-    // Extract EMS token if the QR encodes a verify URL
-    let qrData = rawData;
-    if (rawData.startsWith("http")) {
-      try {
-        const url = new URL(rawData);
-        qrData = url.searchParams.get("t") || rawData;
-      } catch (_) { /* use rawData as-is */ }
-    }
+    if (!resolvedEventId) return;
+    const qrData = extractToken(rawData);
+    setConfirming(true);
     try {
       const { data } = await api.post("/checkin/scan", { qrData, eventId: resolvedEventId });
       setResult({
@@ -44,7 +46,26 @@ export default function QRScannerPage() {
         msg.toLowerCase().includes("already been used") ||
         msg.toLowerCase().includes("already recorded");
       setResult({ success: false, alreadyScanned, message: msg });
+    } finally {
+      setConfirming(false);
+      setPendingCode(null);
+      pendingRef.current = false;
     }
+  };
+
+  const handleConfirm = () => {
+    if (pendingCode) processCode(pendingCode);
+  };
+
+  const handleCancel = () => {
+    setPendingCode(null);
+    pendingRef.current = false;
+  };
+
+  const resetForNext = () => {
+    setResult(null);
+    setPendingCode(null);
+    pendingRef.current = false;
   };
 
   useEffect(() => {
@@ -57,17 +78,19 @@ export default function QRScannerPage() {
         const { Html5QrcodeScanner } = await import("html5-qrcode");
         scanner = new Html5QrcodeScanner(
           "qr-reader",
-          { fps: 10, qrbox: { width: 280, height: 280 } },
+          { fps: 10, qrbox: { width: 260, height: 260 } },
           false
         );
         scanner.render(
           (decodedText) => {
-            processCode(decodedText);
+            // Only capture if nothing is pending yet
+            if (pendingRef.current) return;
+            pendingRef.current = true;
+            setPendingCode(decodedText);
           },
           () => {}
         );
         scannerRef.current = scanner;
-        setScannerReady(true);
       } catch (_err) {
         setScannerError("Camera scanner unavailable. Please use manual entry below.");
       }
@@ -101,9 +124,6 @@ export default function QRScannerPage() {
             QR Check-In
           </h1>
           {eventName && <p>Event: <strong>{eventName}</strong></p>}
-          {!eventName && resolvedEventId && (
-            <p>Event ID: <code>{resolvedEventId}</code></p>
-          )}
         </div>
       </div>
 
@@ -117,7 +137,7 @@ export default function QRScannerPage() {
 
       {resolvedEventId && (
         <>
-          {/* Result display */}
+          {/* ── Result display ── */}
           {result && (
             <div className={`panel check-in-result ${
               result.success
@@ -153,39 +173,75 @@ export default function QRScannerPage() {
                   <p>{result.message}</p>
                 </>
               )}
-              <button className="button button--ghost" onClick={() => setResult(null)} type="button">
+              <button className="button button--ghost" onClick={resetForNext} type="button">
                 Scan Next Ticket
               </button>
             </div>
           )}
 
-          {/* Camera scanner */}
-          <div className="panel">
-            <h2>Camera Scanner</h2>
-            {scannerError ? (
-              <div className="alert alert--error"><p>{scannerError}</p></div>
-            ) : (
-              <p className="text-muted">Point your camera at the attendee&apos;s QR code.</p>
-            )}
-            <div id="qr-reader" className="qr-reader-container" />
-          </div>
+          {/* ── Confirm prompt ── */}
+          {pendingCode && !result && (
+            <div className="panel check-in-confirm">
+              <div className="check-in-confirm__icon">
+                <ScanLine size={32} />
+              </div>
+              <h2>QR Code Detected</h2>
+              <p className="text-muted">A ticket QR code has been detected. Tap <strong>Confirm Check-In</strong> to process entry.</p>
+              <div className="check-in-confirm__actions">
+                <button
+                  className="button"
+                  onClick={handleConfirm}
+                  disabled={confirming}
+                  type="button"
+                >
+                  <CheckCircle size={16} />
+                  {confirming ? "Processing…" : "Confirm Check-In"}
+                </button>
+                <button
+                  className="button button--ghost"
+                  onClick={handleCancel}
+                  disabled={confirming}
+                  type="button"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
 
-          {/* Manual entry */}
-          <div className="panel">
-            <h2>Manual Entry</h2>
-            <p className="text-muted">If the camera is unavailable, paste the QR code data manually.</p>
-            <form className="form-row" onSubmit={handleManualSubmit}>
-              <input
-                className="form-input"
-                placeholder="Paste QR code data (e.g. EMS:...)"
-                value={manualCode}
-                onChange={(e) => setManualCode(e.target.value)}
-              />
-              <button className="button" type="submit" disabled={!manualCode.trim()}>
-                Validate Entry
-              </button>
-            </form>
-          </div>
+          {/* ── Camera scanner ── */}
+          {!result && (
+            <div className="panel">
+              <h2>Camera Scanner</h2>
+              {scannerError ? (
+                <div className="alert alert--error"><p>{scannerError}</p></div>
+              ) : pendingCode ? (
+                <p className="text-muted">Scanner paused — confirm or cancel above to continue.</p>
+              ) : (
+                <p className="text-muted">Point your camera at the attendee&apos;s QR code.</p>
+              )}
+              <div id="qr-reader" className="qr-reader-container" />
+            </div>
+          )}
+
+          {/* ── Manual entry ── */}
+          {!result && (
+            <div className="panel">
+              <h2>Manual Entry</h2>
+              <p className="text-muted">If the camera is unavailable, paste the QR code data manually.</p>
+              <form className="form-row" onSubmit={handleManualSubmit}>
+                <input
+                  className="form-input"
+                  placeholder="Paste QR code data…"
+                  value={manualCode}
+                  onChange={(e) => setManualCode(e.target.value)}
+                />
+                <button className="button" type="submit" disabled={!manualCode.trim()}>
+                  Validate Entry
+                </button>
+              </form>
+            </div>
+          )}
         </>
       )}
     </section>
