@@ -32,25 +32,17 @@ connectDB();
 const app = express();
 app.disable("etag");
 
-const allowedOrigins = [
-  process.env.CLIENT_URL || "http://localhost:3000",
-  "http://localhost:3000",
-  "http://localhost:3001",
-  "http://localhost:3002",
-  "http://localhost:4173",
-  "http://localhost:5173",
-  "http://localhost:5174",
-  "https://event-sphere1-ay8126k5x-ziad-s-projects3.vercel.app",
-];
-
 app.use(
   cors({
     origin: (origin, callback) => {
       // Allow requests with no origin (curl, Postman, server-to-server)
       if (!origin) return callback(null, true);
-      if (allowedOrigins.includes(origin) || /^http:\/\/localhost:\d+$/.test(origin)) {
-        return callback(null, true);
-      }
+      // Allow all localhost ports
+      if (/^http:\/\/localhost:\d+$/.test(origin)) return callback(null, true);
+      // Allow all Vercel deployments
+      if (/^https:\/\/.*\.vercel\.app$/.test(origin)) return callback(null, true);
+      // Allow custom CLIENT_URL from env
+      if (process.env.CLIENT_URL && origin === process.env.CLIENT_URL) return callback(null, true);
       return callback(new Error("Not allowed by CORS"));
     },
     credentials: true,
