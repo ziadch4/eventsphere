@@ -221,7 +221,7 @@ export default function OrganizerDashboardPage() {
                       <strong>{item.event.eventName}</strong>
                       <p className="text-muted">{formatEventDate(item.event.eventDate)}</p>
                     </div>
-                    <div className="dashboard-list-row__meta">
+                    <div className="dashboard-list-row__meta" style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "0.15rem" }}>
                       <span>{formatCurrency(item.metrics.revenue)}</span>
                       <small>{item.metrics.totalTicketsSold} sold</small>
                     </div>
@@ -246,7 +246,7 @@ export default function OrganizerDashboardPage() {
                       {booking.userId?.firstName} {booking.userId?.lastName} · {booking.ticketTypeId?.typeName}
                     </p>
                   </div>
-                  <div className="dashboard-list-row__meta">
+                  <div className="dashboard-list-row__meta" style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "0.15rem" }}>
                     <span>{formatCurrency(booking.amountPaid)}</span>
                     <small>{new Date(booking.createdAt).toLocaleDateString()}</small>
                   </div>

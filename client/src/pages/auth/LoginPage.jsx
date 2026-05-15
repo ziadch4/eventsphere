@@ -116,6 +116,7 @@ export default function LoginPage() {
                   <label
                     key={role.value}
                     className={`role-option ${form.expectedRole === role.value ? "role-option--active" : ""}`}
+                    style={{ flexDirection: "row", alignItems: "baseline", flexWrap: "wrap", gap: "0.3rem" }}
                   >
                     <input
                       type="radio"
@@ -125,7 +126,7 @@ export default function LoginPage() {
                       onChange={(e) => setForm((f) => ({ ...f, expectedRole: e.target.value }))}
                       className="sr-only"
                     />
-                    <span className="role-option__label">{role.label}</span>
+                    <span className="role-option__label">{role.label}:</span>
                     <span className="role-option__desc">{role.description}</span>
                   </label>
                 ))}

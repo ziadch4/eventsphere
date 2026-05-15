@@ -141,7 +141,7 @@ export default function EventFormPage() {
       </div>
 
       <form className="panel form-grid" onSubmit={submit}>
-        <div className="form-section">
+        <div className="form-section" style={{ gridColumn: "1 / -1" }}>
           <h3 className="form-section-title">Event Details</h3>
 
           <div className="form-field">
@@ -225,7 +225,7 @@ export default function EventFormPage() {
           </div>
         </div>
 
-        <div className="form-section">
+        <div className="form-section" style={{ gridColumn: "1 / -1" }}>
           <h3 className="form-section-title">Capacity & Budget</h3>
 
           <div className="form-row">
@@ -257,7 +257,7 @@ export default function EventFormPage() {
           </div>
         </div>
 
-        <div className="form-section">
+        <div className="form-section" style={{ gridColumn: "1 / -1" }}>
           <h3 className="form-section-title">Media & Tags</h3>
 
           <div className="form-field">

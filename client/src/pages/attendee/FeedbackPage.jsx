@@ -90,10 +90,10 @@ export default function FeedbackPage() {
       </div>
 
       {event && (
-        <div className="panel event-mini-card">
+        <div className="panel event-mini-card" style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
           <strong>{event.eventName}</strong>
           <span className="text-muted">{formatEventDate(event.eventDate)}</span>
-          <span className="text-muted">{event.location}</span>
+          {event.location && <span className="text-muted">{event.location}</span>}
         </div>
       )}
 

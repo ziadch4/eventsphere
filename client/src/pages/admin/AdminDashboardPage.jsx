@@ -52,7 +52,11 @@ export default function AdminDashboardPage() {
     setActionState(ticketId, true);
     try {
       await api.patch(`/admin/tickets/${ticketId}/approve`);
-      load();
+      setData((prev) => ({
+        ...prev,
+        pendingTickets: prev.pendingTickets.filter((t) => t._id !== ticketId),
+        totals: { ...prev.totals, pendingTickets: Math.max(0, prev.totals.pendingTickets - 1) },
+      }));
     } finally {
       setActionState(ticketId, false);
     }
@@ -62,7 +66,11 @@ export default function AdminDashboardPage() {
     setActionState(ticketId, true);
     try {
       await api.patch(`/admin/tickets/${ticketId}/reject`);
-      load();
+      setData((prev) => ({
+        ...prev,
+        pendingTickets: prev.pendingTickets.filter((t) => t._id !== ticketId),
+        totals: { ...prev.totals, pendingTickets: Math.max(0, prev.totals.pendingTickets - 1) },
+      }));
     } finally {
       setActionState(ticketId, false);
     }
@@ -73,7 +81,21 @@ export default function AdminDashboardPage() {
     setActionState(orgId, true);
     try {
       await api.patch(`/admin/organizers/${orgId}`, { verificationStatus, rejectionReason: reason });
-      load();
+      setData((prev) => {
+        const wasPending = prev.organizerProfiles.find((p) => p._id === orgId)?.verificationStatus === "pending";
+        const isNowPending = verificationStatus === "pending";
+        const pendingDelta = wasPending ? -1 : isNowPending ? 1 : 0;
+        return {
+          ...prev,
+          organizerProfiles: prev.organizerProfiles.map((p) =>
+            p._id === orgId ? { ...p, verificationStatus } : p
+          ),
+          totals: {
+            ...prev.totals,
+            pendingOrganizerProfiles: Math.max(0, prev.totals.pendingOrganizerProfiles + pendingDelta),
+          },
+        };
+      });
     } finally {
       setActionState(orgId, false);
     }
