@@ -1,8 +1,5 @@
 import EmailLog from "../models/EmailLog.js";
-import dns from "dns";
-import { promisify } from "util";
-
-const dnsLookup = promisify(dns.lookup);
+import { promises as dnsPromises } from "dns";
 
 // No singleton cache — always create a fresh connection to avoid stale transport
 // after Render sleeps/wakes or Gmail drops idle connections
@@ -16,8 +13,9 @@ const getTransport = async () => {
   try {
     const { default: nodemailer } = await import("nodemailer");
 
-    // Resolve hostname to IPv4 explicitly — Render free tier has no IPv6 outbound
-    const { address: resolvedHost } = await dnsLookup(emailHost, { family: 4 });
+    // resolve4 queries only A records — guarantees an IPv4 address
+    // Render free tier has no IPv6 outbound so we must bypass nodemailer's DNS
+    const [resolvedHost] = await dnsPromises.resolve4(emailHost);
     console.log(`[Email] Resolved ${emailHost} → ${resolvedHost}`);
 
     const transport = nodemailer.createTransport({
