@@ -32,10 +32,13 @@ const getTransport = async () => {
 export const getTransportDirect = getTransport;
 
 export const sendEmail = async ({ to, subject, html, category = "notification", relatedUserId = null, relatedEventId = null }) => {
+  console.log(`[Email] Attempting: ${to} — ${subject}`);
+
   const transport = await getTransport();
 
-  // Always save a preview log
-  await createEmailPreview({ to, subject, html, category, relatedUserId, relatedEventId });
+  // Save preview log without blocking the send
+  createEmailPreview({ to, subject, html, category, relatedUserId, relatedEventId })
+    .catch((err) => console.error("[Email] Preview save failed:", err.message));
 
   if (transport) {
     try {
@@ -45,12 +48,12 @@ export const sendEmail = async ({ to, subject, html, category = "notification", 
         subject,
         html,
       });
-      console.log(`[Email] Sent to ${to}: ${subject}`);
+      console.log(`[Email] Sent OK to ${to}`);
     } catch (err) {
       console.error(`[Email] Failed to send to ${to}:`, err.message);
     }
   } else {
-    console.log(`[Email Preview] To: ${to} | Subject: ${subject}`);
+    console.log(`[Email Preview — no transport] To: ${to}`);
   }
 };
 
