@@ -1,11 +1,8 @@
 import EmailLog from "../models/EmailLog.js";
 
-let nodemailerTransport = null;
-
+// No singleton cache — always create a fresh connection to avoid stale transport
+// after Render sleeps/wakes or Gmail drops idle connections
 const getTransport = async () => {
-  if (nodemailerTransport) return nodemailerTransport;
-
-  // Only import and configure nodemailer if credentials are set
   const emailUser = process.env.EMAIL_USER;
   const emailPass = process.env.EMAIL_PASS;
   const emailHost = process.env.EMAIL_HOST;
@@ -14,19 +11,19 @@ const getTransport = async () => {
 
   try {
     const { default: nodemailer } = await import("nodemailer");
-    nodemailerTransport = nodemailer.createTransport({
+    const transport = nodemailer.createTransport({
       host: emailHost,
       port: Number(process.env.EMAIL_PORT) || 587,
       secure: process.env.EMAIL_PORT === "465",
       auth: { user: emailUser, pass: emailPass },
       tls: { rejectUnauthorized: false },
+      pool: false,
     });
-    await nodemailerTransport.verify();
+    await transport.verify();
     console.log("[Email] SMTP connection verified OK");
-    return nodemailerTransport;
+    return transport;
   } catch (err) {
     console.error("[Email] SMTP setup failed:", err.message);
-    nodemailerTransport = null;
     return null;
   }
 };
