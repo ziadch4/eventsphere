@@ -149,23 +149,19 @@ export const createBooking = asyncHandler(async (req, res) => {
     tickets.push(ticket);
   }
 
-  // Send real email if configured, else save preview
-  try {
-    await sendBookingConfirmationEmail({
-      to: user.email,
-      userName: user.firstName,
-      eventName: event.eventName,
-      bookingReference,
-      quantity: parsedQuantity,
-      amountPaid: finalAmount,
-      eventDate: event.eventDate,
-      location: event.location,
-      relatedUserId: user._id,
-      relatedEventId: event._id,
-    });
-  } catch (_emailError) {
-    // Email failure should not block the booking
-  }
+  // Fire-and-forget — don't block the response waiting for SMTP
+  sendBookingConfirmationEmail({
+    to: user.email,
+    userName: user.firstName,
+    eventName: event.eventName,
+    bookingReference,
+    quantity: parsedQuantity,
+    amountPaid: finalAmount,
+    eventDate: event.eventDate,
+    location: event.location,
+    relatedUserId: user._id,
+    relatedEventId: event._id,
+  }).catch(() => {});
 
   res.status(201).json({
     message: "Booking submitted. Pending admin approval.",
