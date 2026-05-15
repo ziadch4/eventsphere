@@ -64,7 +64,6 @@ export default function ManageRegistrationsPage() {
               <th>Ticket</th>
               <th>Amount</th>
               <th>Status</th>
-              <th>Decision</th>
             </tr>
           </thead>
           <tbody>
@@ -79,19 +78,11 @@ export default function ManageRegistrationsPage() {
                     {STATUS_LABELS[item.bookingStatus] ?? item.bookingStatus}
                   </span>
                 </td>
-                <td className="actions-cell">
-                  <button className="button button--ghost" onClick={() => setStatus(item._id, "confirmed")}>
-                    Approve
-                  </button>
-                  <button className="button button--ghost" onClick={() => setStatus(item._id, "rejected")}>
-                    Reject
-                  </button>
-                </td>
               </tr>
             ))}
             {!items.length && (
               <tr>
-                <td colSpan={6} style={{ textAlign: "center", color: "var(--color-muted)" }}>No registrations yet.</td>
+                <td colSpan={5} style={{ textAlign: "center", color: "var(--color-muted)" }}>No registrations yet.</td>
               </tr>
             )}
           </tbody>

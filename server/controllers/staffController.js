@@ -17,10 +17,15 @@ const checkEventOwnership = async (eventId, userId) => {
 export const addStaff = asyncHandler(async (req, res) => {
   await checkEventOwnership(req.params.eventId, req.user._id);
 
-  const staffUser = await User.findById(req.body.userId);
+  const { email, userId, role, status } = req.body;
+
+  const staffUser = email
+    ? await User.findOne({ email: email.trim().toLowerCase() })
+    : await User.findById(userId);
+
   if (!staffUser) {
     res.status(404);
-    throw new Error("User not found");
+    throw new Error("No registered user found with that email address");
   }
 
   if (staffUser.role === "attendee") {
@@ -30,9 +35,9 @@ export const addStaff = asyncHandler(async (req, res) => {
 
   const assignment = await StaffAssignment.create({
     eventId: req.params.eventId,
-    userId: req.body.userId,
-    role: req.body.role,
-    status: req.body.status || "assigned",
+    userId: staffUser._id,
+    role,
+    status: status || "assigned",
   });
 
   res.status(201).json(assignment);

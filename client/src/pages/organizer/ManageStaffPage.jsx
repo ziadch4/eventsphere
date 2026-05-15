@@ -7,7 +7,7 @@ import { SkeletonTableRows } from "../../components/common/Skeleton.jsx";
 export default function ManageStaffPage() {
   const { eventId } = useParams();
   const [items, setItems] = useState([]);
-  const [form, setForm] = useState({ userId: "", role: "Gate Control", status: "assigned" });
+  const [form, setForm] = useState({ email: "", role: "Gate Control", status: "assigned" });
   const [loading, setLoading] = useState(true);
   const [submitLoading, setSubmitLoading] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState({});
@@ -34,7 +34,7 @@ export default function ManageStaffPage() {
     setError("");
     try {
       await api.post(`/events/${eventId}/staff`, form);
-      setForm({ userId: "", role: "Gate Control", status: "assigned" });
+      setForm({ email: "", role: "Gate Control", status: "assigned" });
       load();
     } catch (err) {
       setError(err.response?.data?.message || "Failed to assign staff.");
@@ -79,12 +79,13 @@ export default function ManageStaffPage() {
         <h2 className="manage-section-title"><UserPlus size={18} /> Assign Staff Member</h2>
         <form onSubmit={submit} className="manage-form">
           <div className="form-field">
-            <label className="form-label">User ID</label>
+            <label className="form-label">Email Address</label>
             <input
               className="form-input"
-              placeholder="Paste the registered user's ID"
-              value={form.userId}
-              onChange={(e) => setForm((f) => ({ ...f, userId: e.target.value }))}
+              type="email"
+              placeholder="Enter the user's registered email"
+              value={form.email}
+              onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
               required
             />
           </div>
