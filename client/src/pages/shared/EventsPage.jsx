@@ -372,11 +372,9 @@ export default function EventsPage({ title = "Discover Events" }) {
           <div className="section-heading">
             <div>
               <h2>{hasActiveFilters ? "Search Results" : "Upcoming Events"}</h2>
-              <p>
-                {hasActiveFilters
-                  ? "Browse the filtered list with consistent data directly from MongoDB."
-                  : "Responsive cards with pricing, location, category, and availability."}
-              </p>
+              {!hasActiveFilters && (
+                <p>Responsive cards with pricing, location, category, and availability.</p>
+              )}
             </div>
           </div>
 
