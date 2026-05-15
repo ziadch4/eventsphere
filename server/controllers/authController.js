@@ -50,6 +50,26 @@ export const registerUser = asyncHandler(async (req, res) => {
     role: "attendee",
   });
 
+  sendEmail({
+    to: user.email,
+    subject: "Welcome to EventSphere!",
+    html: `
+      <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;">
+        <div style="background:#0f766e;padding:20px 24px;border-radius:12px 12px 0 0;">
+          <h2 style="color:white;margin:0;">Welcome to EventSphere 🎉</h2>
+        </div>
+        <div style="background:#f9fafb;padding:24px;border-radius:0 0 12px 12px;border:1px solid #e5e7eb;">
+          <p>Hi ${user.firstName},</p>
+          <p>Your account has been created successfully. You can now browse events, book tickets, and manage your schedule.</p>
+          <a href="${process.env.CLIENT_URL || "https://event-sphere1-phi.vercel.app"}" style="display:inline-block;background:#0f766e;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:700;margin:16px 0;">Explore Events</a>
+          <p style="color:#6b7280;font-size:13px;">EventSphere — Event Management Platform</p>
+        </div>
+      </div>
+    `,
+    category: "notification",
+    relatedUserId: user._id,
+  }).catch(() => {});
+
   res.status(201).json({
     token: generateToken(user._id),
     user: {
