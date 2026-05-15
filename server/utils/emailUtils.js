@@ -18,6 +18,7 @@ const getTransport = async () => {
       auth: { user: emailUser, pass: emailPass },
       tls: { rejectUnauthorized: false },
       pool: false,
+      family: 4, // force IPv4 — Render free tier has no IPv6 outbound
     });
     await transport.verify();
     console.log("[Email] SMTP connection verified OK");
